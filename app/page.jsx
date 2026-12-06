@@ -2,12 +2,13 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { allPapers, isMe } from "./publications";
 
-// ── パレット（添付の早見表を参考） ──
-//  マウンテンブルー #1f3a5f / スレートブルー #0f766e
-//  クールグレイ #a3adba / ペリウィンクル #eef1f5
-//  ※ 色は要所のみ。基調は白と淡いグレイ。
+// ── パレット ──
+//  紺 #1f3a5f（見出し・フッター） / ティール #0f766e（リンク・ホバー・バッジ・透かし）
+//  基調は白と淡いグレイ #f2f4f7。本文 #2b3742、補助文 #5b6975、ラベル #7f8ea0 / #93a0af
 
+// スクロールで要素がふわりと現れる
 function Reveal({ children, delay = 0, className = "" }) {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
@@ -36,41 +37,113 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-// 背景の淡いネットワーク模様
-function NetworkBg({ opacity = 0.4 }) {
-  const nodes = [
-    [90, 110], [200, 70], [300, 170], [170, 210], [70, 280],
-    [400, 120], [500, 220], [380, 300], [270, 340], [560, 300],
-    [620, 170], [460, 380], [150, 380], [610, 400],
-  ];
-  const edges = [
-    [0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [1, 5], [5, 6], [2, 6],
-    [6, 7], [7, 8], [3, 8], [5, 9], [6, 10], [9, 13], [7, 11], [11, 13],
-    [8, 12], [12, 4], [11, 9], [10, 5],
-  ];
-  return (
-    <svg
-      className="absolute inset-0 w-full h-full pointer-events-none"
-      viewBox="0 0 700 460"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-      style={{ opacity }}
-    >
-      <g stroke="#5f9e98" strokeWidth="0.6" opacity="0.5">
-        {edges.map(([a, b], i) => (
-          <line key={i} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} />
-        ))}
-      </g>
-      <g fill="#5f9e98">
-        {nodes.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={i % 4 === 0 ? 3.4 : 2.2} opacity="0.6" />
-        ))}
-      </g>
-    </svg>
-  );
+// ── ヒーロー背景：読み込みごとに3種からランダムに表示 ──
+//  a: 光のにじみ（モネの色の小さな色斑がゆっくり漂う）
+//  b: 点描の呼吸（約1割の点が白く光りながら大きさが1割増えて戻る）
+//  c: 動くネットワーク（白基調、ハブを持つ淡いネットワーク）
+function HeroCanvas() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mode = ["a", "b", "c"][Math.floor(Math.random() * 3)];
+    let W = 0, H = 0, DPR, t = 0, raf = 0;
+    const mouse = { x: 0.5, y: 0.5 };
+    const pal = { navySoft: "140,160,185", tealSoft: "110,170,160", navy: "31,58,95", teal: "15,118,110", gold: "196,160,90" };
+    const monet = { sky: "96,152,210", cloud: "240,246,252", grass: "118,168,98", lilac: "168,150,205", yellow: "228,205,110" };
+    const seeded = (s) => () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+    let blobs = [], dots = [], net = [];
+
+    function init() {
+      const ra = seeded(7);
+      blobs = [];
+      for (let i = 0; i < 90; i++) {
+        const y = ra(), x = ra(); let c, a;
+        if (y < 0.6) { const k = ra(); c = k < 0.4 ? monet.cloud : k < 0.55 ? monet.lilac : monet.sky; a = k < 0.4 ? 0.3 : 0.18; }
+        else { const k = ra(); c = k < 0.14 ? monet.yellow : k < 0.26 ? monet.lilac : monet.grass; a = k < 0.14 ? 0.24 : 0.17; }
+        blobs.push({ c, r: 0.04 + ra() * 0.08, a, x, y, sx: 0.00007 + ra() * 0.00008, sy: 0.00007 + ra() * 0.00008, ph: ra() * 6.28 });
+      }
+      dots = []; const n = Math.round((W * H) / 5200);
+      for (let i = 0; i < n; i++) dots.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 1.8, ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 0.8, c: Math.random() < 0.35 ? pal.teal : Math.random() < 0.15 ? pal.gold : pal.navy, vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12, pulse: Math.random() < 0.1 });
+      net = []; const nn = Math.round((W * H) / 3200);
+      for (let i = 0; i < nn; i++) { const hub = Math.random() < 0.09;
+        net.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * (hub ? 0.09 : 0.18), vy: (Math.random() - 0.5) * (hub ? 0.09 : 0.18), r: hub ? 3.4 + Math.random() * 2.4 : 0.7 + Math.random() * 1.9, hub, reach: hub ? 2.1 : 1, c: hub ? pal.tealSoft : Math.random() < 0.25 ? pal.tealSoft : pal.navySoft }); }
+    }
+    function resize() {
+      const w = cv.clientWidth, h = cv.clientHeight;
+      // スマホのアドレスバー開閉のような小さな高さ変化では、点の配置を作り直さない
+      const rebuild = w !== W || Math.abs(h - H) > 150;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = w; H = h; cv.width = W * DPR; cv.height = H * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (rebuild) init();
+    }
+    function drawA() {
+      ctx.clearRect(0, 0, W, H);
+      const base = ctx.createLinearGradient(0, 0, 0, H);
+      base.addColorStop(0, "rgba(200,222,245,.75)"); base.addColorStop(0.55, "rgba(236,243,250,.6)"); base.addColorStop(1, "rgba(208,228,200,.7)");
+      ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+      for (const b of blobs) {
+        const x = (b.x + Math.sin(t * b.sx * 1.5 + b.ph) * 0.05) * W, y = (b.y + Math.cos(t * b.sy * 1.5 + b.ph) * 0.04) * H, r = b.r * Math.max(W, H);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgba(${b.c},${b.a})`); g.addColorStop(0.55, `rgba(${b.c},${b.a * 0.45})`); g.addColorStop(1, `rgba(${b.c},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+      }
+      const rx = Math.min(W * 0.42, 520), ry = Math.min(H * 0.36, 300);
+      ctx.save(); ctx.translate(W / 2, H * 0.5); ctx.scale(1, ry / rx);
+      const veil = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      veil.addColorStop(0, "rgba(255,255,255,.78)"); veil.addColorStop(0.6, "rgba(255,255,255,.55)"); veil.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = veil; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 6.283); ctx.fill(); ctx.restore();
+    }
+    function drawB() {
+      ctx.clearRect(0, 0, W, H);
+      const mx = mouse.x * W, my = mouse.y * H;
+      for (const d of dots) {
+        d.x += d.vx + (mx - d.x) * 0.00004; d.y += d.vy + (my - d.y) * 0.00004;
+        if (d.x < -5) d.x = W + 5; if (d.x > W + 5) d.x = -5; if (d.y < -5) d.y = H + 5; if (d.y > H + 5) d.y = -5;
+        if (d.pulse) {
+          const s = 0.5 + 0.5 * Math.sin(t * 0.0004 * d.sp + d.ph); const [r0, g0, b0] = d.c.split(",").map(Number);
+          const col = `${Math.round(r0 + (255 - r0) * s)},${Math.round(g0 + (255 - g0) * s)},${Math.round(b0 + (255 - b0) * s)}`; const r = d.r * (1 + 0.1 * s);
+          const glow = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, r * 6);
+          glow.addColorStop(0, `rgba(${col},${0.55 * s})`); glow.addColorStop(1, `rgba(${col},0)`);
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(d.x, d.y, r * 6, 0, 6.283); ctx.fill();
+          ctx.fillStyle = `rgba(${col},${0.3 + 0.7 * s})`; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 6.283); ctx.fill(); continue;
+        }
+        ctx.fillStyle = `rgba(${d.c},.3)`; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill();
+      }
+    }
+    function drawC() {
+      ctx.clearRect(0, 0, W, H);
+      const link = Math.min(110, Math.max(80, W * 0.07)), L2 = link * link;
+      for (const d of net) { d.x += d.vx; d.y += d.vy; if (d.x < 0 || d.x > W) d.vx *= -1; if (d.y < 0 || d.y > H) d.vy *= -1; }
+      for (let i = 0; i < net.length; i++) { const a = net[i];
+        for (let j = i + 1; j < net.length; j++) { const b = net[j]; const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+          const reach = Math.max(a.reach, b.reach), R2 = L2 * reach * reach;
+          if (d2 < R2) { const hubLine = a.hub || b.hub; ctx.lineWidth = hubLine ? 0.9 : 0.6; ctx.strokeStyle = `rgba(${hubLine ? (a.hub ? a.c : b.c) : a.c},${(1 - d2 / R2) * (hubLine ? 0.16 : 0.1)})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } } }
+      for (const d of net) { ctx.fillStyle = `rgba(${d.c},${d.hub ? 0.32 : 0.22})`; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill(); }
+    }
+    const draw = { a: drawA, b: drawB, c: drawC }[mode];
+    function frame(now) { t = now; draw(); if (!reduce) raf = requestAnimationFrame(frame); }
+    // 静止表示のときは、画面サイズが変わったら1フレームだけ描き直す
+    function onResize() { resize(); if (reduce) draw(); }
+    const onMove = (e) => { mouse.x = e.clientX / window.innerWidth; mouse.y = e.clientY / window.innerHeight; };
+    window.addEventListener("resize", onResize);
+    window.addEventListener("pointermove", onMove);
+    resize(); frame(performance.now());
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", onResize); window.removeEventListener("pointermove", onMove); };
+  }, []);
+  return <canvas ref={ref} className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true" />;
 }
 
 // 幾何学的な透かし（同心円＋放射線）
+// サーバーとブラウザで座標がずれないよう小数2桁に丸める
+const polar = (i, r) => {
+  const a = (i * Math.PI) / 6;
+  return [Number((200 + Math.cos(a) * r).toFixed(2)), Number((200 + Math.sin(a) * r).toFixed(2))];
+};
+
 function GeoBg({ className, opacity = 0.06 }) {
   return (
     <svg className={className} viewBox="0 0 400 400" aria-hidden="true" style={{ opacity }}>
@@ -79,25 +152,70 @@ function GeoBg({ className, opacity = 0.06 }) {
           <circle key={r} cx="200" cy="200" r={r} />
         ))}
         {Array.from({ length: 12 }).map((_, i) => {
-          const a = (i * Math.PI) / 6;
-          return (
-            <line
-              key={i}
-              x1={200 + Math.cos(a) * 50}
-              y1={200 + Math.sin(a) * 50}
-              x2={200 + Math.cos(a) * 185}
-              y2={200 + Math.sin(a) * 185}
-            />
-          );
+          const [x1, y1] = polar(i, 50);
+          const [x2, y2] = polar(i, 185);
+          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />;
         })}
       </g>
       <g fill="#0f766e">
         {[0, 3, 6, 9].map((i) => {
-          const a = (i * Math.PI) / 6;
-          return <circle key={i} cx={200 + Math.cos(a) * 140} cy={200 + Math.sin(a) * 140} r="4" />;
+          const [cx, cy] = polar(i, 140);
+          return <circle key={i} cx={cx} cy={cy} r="4" />;
         })}
       </g>
     </svg>
+  );
+}
+
+// 折りたたみ表示（クリックで開閉）
+function Fold({ label, children }) {
+  return (
+    <details className="group border-t border-b border-black/10">
+      <summary className="flex items-center justify-between cursor-pointer list-none [&::-webkit-details-marker]:hidden py-4 px-1 text-sm text-[#1f3a5f] hover:text-[#0f766e] transition">
+        <span>{label}</span>
+        <span aria-hidden="true" className="text-lg leading-none text-[#0f766e] group-open:rotate-45 transition-transform">＋</span>
+      </summary>
+      <div className="border-t border-black/10">{children}</div>
+    </details>
+  );
+}
+
+// 著者名（石川本人は太字）
+function Authors({ names, className = "" }) {
+  return (
+    <p className={className}>
+      {names.map((n, i) => (
+        <span key={i}>
+          {isMe(n) ? <b className="font-bold text-[#1f3a5f]">{n}</b> : n}
+          {i < names.length - 1 ? ", " : ""}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+// 5件ずつ表示し、ページ番号で次へ送る
+function Pager({ items, perPage = 5, render }) {
+  const [page, setPage] = useState(1);
+  const pages = Math.ceil(items.length / perPage);
+  const go = (n) => setPage(Math.min(pages, Math.max(1, n)));
+  const btn = "min-w-8 h-8 px-2 text-xs rounded border transition ";
+  return (
+    <div>
+      <ul>{items.slice((page - 1) * perPage, page * perPage).map(render)}</ul>
+      {pages > 1 && (
+        <nav className="flex flex-wrap items-center justify-center gap-1.5 py-5 border-t border-black/10" aria-label="ページ送り">
+          <button onClick={() => go(page - 1)} disabled={page === 1} className={btn + "border-black/10 text-[#5b6975] hover:border-[#0f766e] hover:text-[#0f766e] disabled:opacity-30 disabled:pointer-events-none"} aria-label="前へ">‹</button>
+          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+            <button key={n} onClick={() => go(n)} aria-current={n === page ? "page" : undefined}
+              className={btn + (n === page ? "bg-[#0f766e] border-[#0f766e] text-white" : "border-black/10 text-[#5b6975] hover:border-[#0f766e] hover:text-[#0f766e]")}>
+              {n}
+            </button>
+          ))}
+          <button onClick={() => go(page + 1)} disabled={page === pages} className={btn + "border-black/10 text-[#5b6975] hover:border-[#0f766e] hover:text-[#0f766e] disabled:opacity-30 disabled:pointer-events-none"} aria-label="次へ">›</button>
+        </nav>
+      )}
+    </div>
   );
 }
 
@@ -126,23 +244,25 @@ export default function Home() {
   ];
 
   const concurrent = [
-    { year: "2026.04 –", text: "自治医科大学 データサイエンスセンター 客員研究員" },
-    { year: "2023.04 –", text: "北海道大学 大学院保健科学研究院 客員准教授" },
-    { year: "2023.04 –", text: "東京大学 大学院医学系研究科 客員研究員" },
+    "旭川医科大学 社会医学講座 客員准教授",
+    "自治医科大学 データサイエンスセンター 客員研究員",
+    "北海道大学 大学院保健科学研究院 客員准教授",
+    "東京大学 大学院医学系研究科 客員研究員",
   ];
 
   const pastPositions = [
-    { year: "2025", text: "OECD 雇用労働社会問題局（DELSA）" },
-    { year: "2022.10 – 2025", text: "医療経済研究機構 主席研究員" },
-    { year: "2017.04 – 2018", text: "北海道大学 大学院保健科学研究院 助教／特任助教" },
+    { year: "2026", text: "旭川医科大学 社会医学講座 講師" },
+    { year: "2025", text: "OECD 雇用労働社会問題局（DELSA）（短期職員）" },
+    { year: "2018 – 2025", text: "医療経済研究機構 研究員、主任研究員を経て主席研究員" },
+    { year: "2017 – 2018", text: "北海道大学 大学院保健科学研究院 助教／特任助教" },
   ];
 
   const education = [
-    { year: "2021 – 2023", text: "東京大学 大学院医学系研究科 公共健康医学専攻" },
-    { year: "2016 – 2020", text: "北海道大学 大学院保健科学研究院 博士後期課程" },
-    { year: "2013 – 2014", text: "小樽商科大学 大学院商学研究科" },
-    { year: "2011 – 2013", text: "北海道大学 大学院保健科学院 修士課程" },
-    { year: "2007 – 2011", text: "北海道大学 医学部保健学科" },
+    { year: "2023", text: "東京大学 大学院医学系研究科 公共健康医学専攻　公衆衛生学修士（MPH）" },
+    { year: "2020", text: "北海道大学 大学院保健科学研究院 博士後期課程　博士（保健科学）" },
+    { year: "2014", text: "小樽商科大学 大学院商学研究科　経営管理修士（MBA）" },
+    { year: "2013", text: "北海道大学 大学院保健科学院 修士課程　保健科学修士" },
+    { year: "2011", text: "北海道大学 医学部保健学科　学士,診療放射線技師取得（保健科学）" },
   ];
 
   const papers = [
@@ -152,6 +272,7 @@ export default function Home() {
       journal: "JMIR Formative Research",
       year: "2026",
       url: "https://formative.jmir.org/2026/1/e72248",
+      doi: "10.2196/72248",
     },
     {
       title:
@@ -159,6 +280,7 @@ export default function Home() {
       journal: "BMC Health Services Research",
       year: "2025",
       url: "https://link.springer.com/article/10.1186/s12913-025-12798-3",
+      doi: "10.1186/s12913-025-12798-3",
     },
     {
       title:
@@ -166,6 +288,7 @@ export default function Home() {
       journal: "Telemedicine and e-Health",
       year: "2024",
       url: "https://www.liebertpub.com/doi/10.1089/tmj.2023.0118",
+      doi: "10.1089/tmj.2023.0118",
     },
     {
       title:
@@ -173,8 +296,12 @@ export default function Home() {
       journal: "Interactive Journal of Medical Research",
       year: "2022",
       url: "https://www.i-jmr.org/2022/2/e39181",
+      doi: "10.2196/39181",
     },
   ];
+
+  // カードの著者名は論文一覧（publications.js）から DOI で引く
+  const authorsOf = (doi) => allPapers.find((x) => x.doi === doi)?.authors ?? [];
 
   const projects = [
     { period: "2026.07 – 2027.03", title: "電子カルテ・レセプト統合解析による救急受診適正化モデルの構築", funder: "北海道科学技術総合振興センター（ノーステック財団） タレント補助金" },
@@ -189,6 +316,8 @@ export default function Home() {
     { period: "2021.04 – 2023.03", title: "地域の資源配置計画に資するNDBと医療・介護連結データを用いた需給評価手法の開発", funder: "日本学術振興会 科学研究費助成事業 若手研究" },
     { period: "2020.12 – 2021.11", title: "行政ビッグデータ分析基盤を用いた画像診断機器利用状況の可視化及び評価に関する研究", funder: "ファイザーヘルスリサーチ振興財団" },
     { period: "2018.04 – 2022.03", title: "地域医療における需給評価手法の開発：NDBを活用した将来予測モデル構築", funder: "日本学術振興会 科学研究費助成事業 若手研究" },
+    { period: "2018.04", title: "ナショナルデータベース（NDB）データ分析における病名決定ロジック作成のための研究", funder: "厚生労働省 厚生労働科学研究費補助金" },
+    { period: "2017.04 – 2019.03", title: "既存の公的統計を利用した厚生労働統計分野における国際統計報告の可能性の探索に関する研究", funder: "厚生労働省 厚生労働科学研究費補助金" },
   ];
 
   const courses = [
@@ -228,26 +357,18 @@ export default function Home() {
   ];
 
   return (
-    <div
-      className="min-h-screen bg-white text-[#2b3742] antialiased"
-      style={{ ["--sans"]: "'Noto Sans JP', sans-serif", fontFamily: "var(--sans)" }}
-    >
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
-        html { scroll-behavior: smooth; }
-      `}</style>
-
+    <div className="min-h-screen bg-white">
       {/* ── ヘッダー ── */}
       <header className="fixed top-0 inset-x-0 z-40 bg-white/85 backdrop-blur-sm border-b border-black/5">
-        <div className="max-w-5xl mx-auto px-6 md:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-4 md:px-8 py-3 md:py-0 md:h-16 flex flex-col md:flex-row items-center justify-between gap-2">
           <a href="#top" className="text-sm tracking-wide font-bold">
             石川 智基
-            <span className="text-[#7a8794] font-semibold ml-2 text-xs tracking-[0.2em]">TOMOKI ISHIKAWA</span>
+            <span className="text-[#7f8ea0] font-bold ml-2 text-xs tracking-[0.2em]">TOMOKI ISHIKAWA</span>
           </a>
-          <nav className="flex gap-5 md:gap-6 text-xs tracking-[0.16em] text-[#3c4854] font-bold">
+          <nav className="flex flex-wrap justify-center md:justify-end gap-x-3 md:gap-x-6 gap-y-1 text-[11px] md:text-xs tracking-[0.06em] md:tracking-[0.16em] font-bold">
             <a href="#about" className="hover:text-[#0f766e]">ABOUT</a>
             <a href="#research" className="hover:text-[#0f766e]">RESEARCH</a>
-            <a href="#projects" className="hover:text-[#0f766e] hidden sm:inline">PROJECTS</a>
+            <a href="#projects" className="hover:text-[#0f766e]">PROJECTS</a>
             <a href="#teaching" className="hover:text-[#0f766e]">TEACHING</a>
             <a href="#contact" className="hover:text-[#0f766e]">CONTACT</a>
           </nav>
@@ -256,8 +377,8 @@ export default function Home() {
 
       {/* ── ヒーロー ── */}
       <section id="top" className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f5] to-white" />
-        <NetworkBg opacity={0.4} />
+        <div className="absolute inset-0 bg-white" />
+        <HeroCanvas />
         <div className="relative">
           <Reveal>
             <p className="text-[11px] tracking-[0.4em] text-[#7f8ea0] mb-6">
@@ -269,7 +390,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={300}>
             <p className="mt-6 text-sm md:text-base text-[#5b6975] leading-relaxed">
-              旭川医科大学 社会医学講座<br />
+              京都大学 国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター<br />
               データにもとづく医療の研究と教育
             </p>
           </Reveal>
@@ -288,14 +409,14 @@ export default function Home() {
             <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-6">ABOUT</p>
           </Reveal>
           <Reveal delay={100}>
-            <p className="text-lg md:text-xl leading-loose text-[#3c4854] font-light">
+            <p className="text-lg md:text-xl leading-loose text-[#2b3742] font-light">
               医療情報学を軸に、特定の分野にとどまらず、データにもとづいて医療や社会の課題に向き合ってきました。分析から得られた知見を、政策や現場の議論に少しでも役立てられるよう、領域を横断した研究と教育に取り組んでいます。
             </p>
           </Reveal>
           <Reveal delay={250}>
             <div className="mt-12 flex flex-wrap justify-center gap-3">
               {interests.map((k) => (
-                <span key={k} className="text-xs tracking-wide border border-[#0f766e]/20 rounded-full px-4 py-1.5 text-[#55636f]">
+                <span key={k} className="text-xs tracking-wide border border-[#0f766e]/20 rounded-full px-4 py-1.5 text-[#5b6975]">
                   {k}
                 </span>
               ))}
@@ -306,7 +427,6 @@ export default function Home() {
 
       {/* ── プロフィール（3列 / レスポンシブで1列） ── */}
       <section className="relative px-6 py-24 md:py-32 bg-[#f2f4f7] border-y border-black/5 overflow-hidden">
-        <NetworkBg opacity={0.12} />
         <div className="relative max-w-5xl mx-auto">
           <Reveal>
             <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-12 text-center">PROFILE</p>
@@ -344,9 +464,9 @@ export default function Home() {
                   <div className="mb-6">
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-[10px] tracking-[0.15em] text-white bg-[#0f766e] rounded px-2 py-0.5">本務</span>
-                      <span className="text-xs text-[#8a99a8] tabular-nums">2026.01 –</span>
+                      <span className="text-xs text-[#7f8ea0] tabular-nums">2026.02 –</span>
                     </div>
-                    <p className="text-[#1f3a5f] font-medium leading-relaxed">旭川医科大学 社会医学講座 講師</p>
+                    <p className="text-[#1f3a5f] font-medium leading-relaxed">京都大学 国際高等教育院附属 データ科学イノベーション教育研究センター 特定准教授</p>
                   </div>
                 </Reveal>
                 {/* 兼務 */}
@@ -354,12 +474,9 @@ export default function Home() {
                   <p className="text-[11px] tracking-[0.2em] text-[#93a0af] mb-3">兼務</p>
                 </Reveal>
                 <div className="space-y-3">
-                  {concurrent.map((p, i) => (
-                    <Reveal key={p.text} delay={100 + i * 60}>
-                      <div className="flex gap-4 text-sm">
-                        <span className="text-[#8a99a8] shrink-0 w-24 tabular-nums">{p.year}</span>
-                        <span className="text-[#5b6975] leading-relaxed">{p.text}</span>
-                      </div>
+                  {concurrent.map((text, i) => (
+                    <Reveal key={text} delay={100 + i * 60}>
+                      <p className="text-sm text-[#5b6975] leading-relaxed">{text}</p>
                     </Reveal>
                   ))}
                 </div>
@@ -373,8 +490,8 @@ export default function Home() {
                   {pastPositions.map((p, i) => (
                     <Reveal key={p.text} delay={i * 70}>
                       <div className="flex gap-4 text-sm">
-                        <span className="text-[#8a99a8] shrink-0 w-24 tabular-nums">{p.year}</span>
-                        <span className="text-[#3c4854] leading-relaxed">{p.text}</span>
+                        <span className="text-[#7f8ea0] shrink-0 w-24 tabular-nums">{p.year}</span>
+                        <span className="text-[#2b3742] leading-relaxed">{p.text}</span>
                       </div>
                     </Reveal>
                   ))}
@@ -391,8 +508,8 @@ export default function Home() {
                 {education.map((e, i) => (
                   <Reveal key={e.text} delay={i * 70}>
                     <div className="flex gap-4 text-sm">
-                      <span className="text-[#8a99a8] shrink-0 w-24 tabular-nums">{e.year}</span>
-                      <span className="text-[#3c4854] leading-relaxed">{e.text}</span>
+                      <span className="text-[#7f8ea0] shrink-0 w-10 tabular-nums leading-relaxed">{e.year}</span>
+                      <span className="text-[#2b3742] leading-relaxed">{e.text}</span>
                     </div>
                   </Reveal>
                 ))}
@@ -405,33 +522,34 @@ export default function Home() {
       {/* ── RESEARCH（英語論文カード） ── */}
       <section id="research" className="relative px-6 py-28 md:py-36 bg-[#f2f4f7] border-y border-black/5 overflow-hidden">
         <GeoBg className="absolute -left-24 -bottom-16 w-[440px] h-[440px] hidden md:block" opacity={0.09} />
-        <div className="relative max-w-5xl mx-auto">
+        <div className="relative max-w-4xl mx-auto">
           <div className="text-center mb-14">
             <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">RESEARCH</p></Reveal>
-            <Reveal delay={100}><h2 className="text-2xl md:text-3xl font-light text-[#1f3a5f]">主要な論文</h2></Reveal>
+            <Reveal delay={100}><h2 className="text-2xl md:text-3xl font-light text-[#1f3a5f]">論文</h2></Reveal>
             <Reveal delay={180}>
               <p className="mt-5 text-sm text-[#5b6975] leading-relaxed">
-                査読付きの英語論文の一部を紹介します。全業績は researchmap をご覧ください。
+                査読付きの英語論文の一部を紹介します。すべての論文は下の一覧からご覧いただけます。
               </p>
             </Reveal>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-5">
+          <div className="grid md:grid-cols-2 gap-3">
             {papers.map((p, i) => (
-              <Reveal key={p.url} delay={i * 100}>
+              <Reveal key={p.url} delay={i * 80}>
                 <a
                   href={p.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="group block h-full bg-white border border-black/10 rounded-lg p-7 hover:border-[#0f766e]/50 hover:shadow-sm transition"
+                  className="group flex flex-col h-full bg-white border border-black/10 rounded-lg p-4 hover:border-[#0f766e]/50 hover:shadow-sm transition"
                 >
-                  <p className="text-[11px] tracking-[0.2em] text-[#93a0af] mb-4">
+                  <p className="text-[10px] tracking-[0.15em] text-[#93a0af] mb-2">
                     {p.journal} ・ {p.year}
                   </p>
-                  <h3 className="text-base md:text-lg leading-relaxed text-[#2b3742] group-hover:text-[#0f766e] transition">
+                  <h3 className="text-[13px] leading-relaxed text-[#2b3742] group-hover:text-[#0f766e] transition">
                     {p.title}
                   </h3>
-                  <span className="inline-block mt-5 text-xs tracking-[0.2em] text-[#0f766e]">
+                  <Authors names={authorsOf(p.doi)} className="mt-2 text-[11px] leading-relaxed text-[#7f8ea0]" />
+                  <span className="mt-auto pt-3 text-[10px] tracking-[0.2em] text-[#0f766e]">
                     VIEW ARTICLE →
                   </span>
                 </a>
@@ -439,13 +557,38 @@ export default function Home() {
             ))}
           </div>
 
+          <Reveal delay={160}>
+            <div className="mt-10">
+              <Fold label={`論文一覧（全${allPapers.length}件）`}>
+                <Pager
+                  items={allPapers}
+                  render={(p) => (
+                    <li key={p.url} className="flex flex-col md:flex-row md:gap-6 py-3 px-1 border-b border-black/5 last:border-b-0">
+                      <span className="text-xs text-[#7f8ea0] md:w-10 shrink-0 tabular-nums md:pt-0.5">{p.year}</span>
+                      <div className="min-w-0">
+                        <a href={p.url} target="_blank" rel="noreferrer" className="text-[13px] leading-relaxed text-[#2b3742] hover:text-[#0f766e] break-words transition">
+                          {p.title}
+                        </a>
+                        <Authors names={p.authors} className="text-[11px] leading-relaxed text-[#7f8ea0] mt-1" />
+                        <p className="text-[11px] text-[#93a0af] mt-0.5">
+                          {p.journal}
+                          {p.note ? `（${p.note}）` : ""}
+                        </p>
+                      </div>
+                    </li>
+                  )}
+                />
+              </Fold>
+            </div>
+          </Reveal>
+
           <Reveal delay={200}>
             <div className="text-center mt-12">
               <a
                 href="https://researchmap.jp/ish0321/published_papers"
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs tracking-[0.25em] text-[#55636f] border-b border-black/20 pb-1 hover:text-[#0f766e] hover:border-[#0f766e] transition"
+                className="text-xs tracking-[0.25em] text-[#5b6975] border-b border-black/20 pb-1 hover:text-[#0f766e] hover:border-[#0f766e] transition"
               >
                 VIEW ALL PUBLICATIONS →
               </a>
@@ -467,21 +610,24 @@ export default function Home() {
             </Reveal>
           </div>
 
-          <div className="border-t border-black/10">
-            {projects.map((p, i) => (
-              <Reveal key={p.title} delay={Math.min(i, 6) * 60}>
-                <div className="flex flex-col md:flex-row md:gap-8 py-6 border-b border-black/10">
-                  <span className="text-xs text-[#8a99a8] md:w-36 shrink-0 tabular-nums mb-1 md:mb-0 md:pt-1">
-                    {p.period}
-                  </span>
-                  <div>
-                    <h3 className="text-sm md:text-base text-[#2b3742] leading-relaxed">{p.title}</h3>
-                    <p className="text-xs text-[#93a0af] mt-1.5">{p.funder}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal delay={160}>
+            <Fold label={`研究プロジェクト一覧（全${projects.length}件）`}>
+              <Pager
+                items={projects}
+                render={(p) => (
+                  <li key={p.title} className="flex flex-col md:flex-row md:gap-6 py-4 px-1 border-b border-black/5 last:border-b-0">
+                    <span className="text-xs text-[#7f8ea0] md:w-36 shrink-0 tabular-nums mb-1 md:mb-0 md:pt-0.5">
+                      {p.period}
+                    </span>
+                    <div>
+                      <h3 className="text-sm text-[#2b3742] leading-relaxed">{p.title}</h3>
+                      <p className="text-xs text-[#93a0af] mt-1">{p.funder}</p>
+                    </div>
+                  </li>
+                )}
+              />
+            </Fold>
+          </Reveal>
 
           <Reveal delay={120}>
             <div className="text-center mt-12">
@@ -489,7 +635,7 @@ export default function Home() {
                 href="https://researchmap.jp/ish0321/research_projects"
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs tracking-[0.25em] text-[#55636f] border-b border-black/20 pb-1 hover:text-[#0f766e] hover:border-[#0f766e] transition"
+                className="text-xs tracking-[0.25em] text-[#5b6975] border-b border-black/20 pb-1 hover:text-[#0f766e] hover:border-[#0f766e] transition"
               >
                 VIEW ALL PROJECTS →
               </a>
@@ -514,14 +660,14 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-5">
             {courses.map((c, i) => (
               <Reveal key={c.field} delay={i * 80}>
-                <div className="bg-[#f7f8fa] border border-black/10 rounded-lg p-7 h-full">
+                <div className="bg-[#f2f4f7] border border-black/10 rounded-lg p-7 h-full">
                   <p className="text-[11px] tracking-[0.2em] text-[#93a0af] mb-5">{c.field}</p>
                   <div className="flex flex-wrap gap-2">
                     {c.items.map((it) => (
                       <Link
                         key={it.slug}
                         href={`/teaching/${it.slug}`}
-                        className="text-sm border border-black/10 rounded-full px-3.5 py-1 text-[#55636f] hover:bg-[#0f766e] hover:text-white hover:border-[#0f766e] transition"
+                        className="text-sm border border-black/10 rounded-full px-3.5 py-1 text-[#5b6975] hover:bg-[#0f766e] hover:text-white hover:border-[#0f766e] transition"
                       >
                         {it.name}
                       </Link>
@@ -539,18 +685,18 @@ export default function Home() {
         <div className="max-w-3xl mx-auto text-center">
           <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">CONTACT</p></Reveal>
           <Reveal delay={100}>
-            <p className="text-lg md:text-xl font-light leading-loose text-[#3c4854]">
+            <p className="text-lg md:text-xl font-light leading-loose text-[#2b3742]">
               研究・教育に関するお問い合わせは、<br className="md:hidden" />下記のプロフィールからお願いいたします。
             </p>
           </Reveal>
           <Reveal delay={200}>
             <div className="mt-10 flex flex-wrap justify-center gap-4">
               <a href="https://researchmap.jp/ish0321" target="_blank" rel="noreferrer"
-                 className="border border-[#0f766e]/30 rounded-full px-7 py-3 text-xs tracking-[0.2em] text-[#55636f] hover:bg-[#0f766e] hover:text-white hover:border-[#0f766e] transition">
+                 className="border border-[#0f766e]/30 rounded-full px-7 py-3 text-xs tracking-[0.2em] text-[#5b6975] hover:bg-[#0f766e] hover:text-white hover:border-[#0f766e] transition">
                 researchmap
               </a>
               <a href="https://orcid.org/0000-0001-8725-6508" target="_blank" rel="noreferrer"
-                 className="border border-[#0f766e]/30 rounded-full px-7 py-3 text-xs tracking-[0.2em] text-[#55636f] hover:bg-[#0f766e] hover:text-white hover:border-[#0f766e] transition">
+                 className="border border-[#0f766e]/30 rounded-full px-7 py-3 text-xs tracking-[0.2em] text-[#5b6975] hover:bg-[#0f766e] hover:text-white hover:border-[#0f766e] transition">
                 ORCID
               </a>
             </div>
@@ -559,10 +705,24 @@ export default function Home() {
       </section>
 
       {/* ── フッター ── */}
-      <footer className="px-6 py-10 bg-[#1f3a5f] text-[#9aa6b2]">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between gap-2 text-xs">
-          <span className="text-white tracking-wide">石川 智基 ・ Tomoki Ishikawa</span>
-          <span>© Tomoki Ishikawa</span>
+      <footer className="px-6 py-10 bg-[#1f3a5f] text-[#93a0af]">
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between gap-6 text-xs leading-relaxed">
+          <div>
+            <p className="text-white tracking-wide">石川 智基 ・ Tomoki Ishikawa</p>
+            <p className="mt-2">京都大学 国際高等教育院附属 データ科学イノベーション教育研究センター 特定准教授</p>
+            <p>
+              京都市左京区吉田近衛町69
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("京都市左京区吉田近衛町69")}`}
+                target="_blank"
+                rel="noreferrer"
+                className="ml-3 text-white/80 border-b border-white/30 hover:text-white hover:border-white transition"
+              >
+                Google Map ↗
+              </a>
+            </p>
+          </div>
+          <span className="md:self-end">© Tomoki Ishikawa</span>
         </div>
       </footer>
     </div>
