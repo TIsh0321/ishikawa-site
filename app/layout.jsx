@@ -1,4 +1,5 @@
 import "./globals.css";
+import Analytics from "./analytics";
 
 export const metadata = {
   title: "石川 智基 | 医療情報学・医療政策",
@@ -15,7 +16,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ja">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
