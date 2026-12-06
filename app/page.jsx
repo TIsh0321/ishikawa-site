@@ -69,7 +69,7 @@ function HeroCanvas() {
         blobs.push({ c, r: 0.04 + ra() * 0.08, a, x, y, k: 1.5 * (0.5 + ra()), sx: 0.00007 + ra() * 0.00008, sy: 0.00007 + ra() * 0.00008, ph: ra() * 6.28 });
       }
       dots = []; const n = Math.round((W * H) / 5200);
-      for (let i = 0; i < n; i++) dots.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 1.8, ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 0.8, c: bright[Math.floor(Math.random() * bright.length)], k: spd(), vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12, pulse: Math.random() < 0.1 });
+      for (let i = 0; i < n; i++) dots.push({ x: Math.random() * W, y: Math.random() * H, r: (0.8 + Math.random() * 1.8) * 1.3 * (0.7 + Math.random() * 0.6), ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 0.8, c: bright[Math.floor(Math.random() * bright.length)], k: spd(), vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12, pulse: Math.random() < 0.1 });
       net = []; const nn = Math.round((W * H) / 3200);
       for (let i = 0; i < nn; i++) { const hub = Math.random() < 0.09;
         net.push({ k: spd(), x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * (hub ? 0.09 : 0.18), vy: (Math.random() - 0.5) * (hub ? 0.09 : 0.18), r: hub ? 3.4 + Math.random() * 2.4 : 0.7 + Math.random() * 1.9, hub, reach: hub ? 2.1 : 1, c: hub ? pal.tealSoft : Math.random() < 0.25 ? pal.tealSoft : pal.navySoft }); }
