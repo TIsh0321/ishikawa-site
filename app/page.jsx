@@ -703,7 +703,7 @@ export default function Home() {
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-14">
             <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">TEACHING</p></Reveal>
-            <Reveal delay={100}><h2 className="text-2xl md:text-3xl font-light text-[#1f3a5f]">講義</h2></Reveal>
+            <Reveal delay={100}><h2 className="text-2xl md:text-3xl font-light text-[#1f3a5f]">教育</h2></Reveal>
             <Reveal delay={180}>
               <p className="mt-5 text-sm text-[#5b6975] leading-relaxed">
                 担当する科目を分野ごとにまとめています。科目名から資料のページへ移動できます。（準備中）
