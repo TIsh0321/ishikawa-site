@@ -168,9 +168,9 @@ function GeoBg({ className, opacity = 0.06 }) {
 }
 
 // 折りたたみ表示（クリックで開閉）
-function Fold({ label, children }) {
+function Fold({ label, children, open = false }) {
   return (
-    <details className="group border-t border-b border-black/10">
+    <details open={open} className="group border-t border-b border-black/10">
       <summary className="flex items-center justify-between cursor-pointer list-none [&::-webkit-details-marker]:hidden py-4 px-1 text-sm text-[#1f3a5f] hover:text-[#0f766e] transition">
         <span>{label}</span>
         <span aria-hidden="true" className="text-lg leading-none text-[#0f766e] group-open:rotate-45 transition-transform">＋</span>
@@ -429,7 +429,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={100}>
             <p className="text-lg md:text-xl leading-loose text-[#2b3742] font-light">
-              医療情報学を軸に、特定の分野にとどまらず、データにもとづいて医療や社会の課題に向き合ってきました。分析から得られた知見を、政策や現場の議論に少しでも役立てられるよう、領域を横断した研究と教育に取り組んでいます。
+              医療情報学を軸に、特定の分野にとどまらず、データにもとづいて医療や社会の課題に向き合っています。分析から得られた知見を、政策や現場の議論に少しでも役立てられるよう、領域を横断した研究と教育に取り組んでいます。
             </p>
           </Reveal>
           <Reveal delay={250}>
@@ -662,7 +662,7 @@ export default function Home() {
           </div>
 
           <Reveal delay={160}>
-            <Fold label={`研究プロジェクト一覧（全${projects.length}件）`}>
+            <Fold open label={`研究プロジェクト一覧（全${projects.length}件）`}>
               <Pager
                 items={projects}
                 render={(p) => (
