@@ -257,6 +257,25 @@ export default function Home() {
     { year: "2017 – 2018", text: "北海道大学 大学院保健科学研究院 助教／特任助教" },
   ];
 
+  const committees = [
+    { year: "2026 –", text: "北海道公衆衛生学会 評議員、編集委員" },
+    { year: "2026 –", text: "国立社会保障・人口問題研究所 社会保障費の総合的な把握と統計の向上に資する調査研究委員" },
+    { year: "2021 –", text: "日本放射線技術学会 医療情報部会委員" },
+    { year: "2020 – 2023", text: "国立社会保障・人口問題研究所 「一億総活躍社会」実現に向けた総合的研究プロジェクト委員" },
+    { year: "2019 – 2023", text: "北海道大学 文部科学省課題解決型高度医療人材養成プログラム「病院経営アドミニストレータ育成拠点」運営委員" },
+  ];
+
+  const societies = [
+    "日本医療情報学会",
+    "日本公衆衛生学会",
+    "日本疫学会",
+    "日本臨床疫学会",
+    "医療経済学会",
+    "日本医療・病院管理学会",
+    "日本放射線技術学会",
+    "日本メディカルAI学会",
+  ];
+
   const education = [
     { year: "2023", text: "東京大学 大学院医学系研究科 公共健康医学専攻　公衆衛生学修士（MPH）" },
     { year: "2020", text: "北海道大学 大学院保健科学研究院 博士後期課程　博士（保健科学）" },
@@ -452,36 +471,37 @@ export default function Home() {
           <Reveal>
             <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-12 text-center">CAREER</p>
           </Reveal>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 md:gap-16">
-            {/* 左：現職＋職歴 */}
-            <div className="space-y-12">
-              <div>
-                <Reveal>
-                  <h3 className="text-base font-medium text-[#1f3a5f] mb-6 pb-3 border-b border-[#0f766e]/25">現職</h3>
-                </Reveal>
-                {/* 本務 */}
-                <Reveal>
-                  <div className="mb-6">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-[10px] tracking-[0.15em] text-white bg-[#0f766e] rounded px-2 py-0.5">本務</span>
-                      <span className="text-xs text-[#7f8ea0] tabular-nums">2026.02 –</span>
-                    </div>
-                    <p className="text-[#1f3a5f] font-medium leading-relaxed">京都大学 国際高等教育院附属 データ科学イノベーション教育研究センター 特定准教授</p>
-                  </div>
-                </Reveal>
-                {/* 兼務 */}
-                <Reveal delay={80}>
-                  <p className="text-[11px] tracking-[0.2em] text-[#93a0af] mb-3">兼務</p>
-                </Reveal>
-                <div className="space-y-3">
-                  {concurrent.map((text, i) => (
-                    <Reveal key={text} delay={100 + i * 60}>
-                      <p className="text-sm text-[#5b6975] leading-relaxed">{text}</p>
-                    </Reveal>
-                  ))}
-                </div>
-              </div>
 
+          {/* 現職：1列 */}
+          <div className="mb-14 md:mb-16">
+            <Reveal>
+              <h3 className="text-base font-medium text-[#1f3a5f] mb-6 pb-3 border-b border-[#0f766e]/25">現職</h3>
+            </Reveal>
+            <Reveal>
+              <div className="mb-6">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[10px] tracking-[0.15em] text-white bg-[#0f766e] rounded px-2 py-0.5">本務</span>
+                  <span className="text-xs text-[#7f8ea0] tabular-nums">2026.02 –</span>
+                </div>
+                <p className="text-[#1f3a5f] font-medium leading-relaxed">京都大学 国際高等教育院附属 データ科学イノベーション教育研究センター 特定准教授</p>
+              </div>
+            </Reveal>
+            <Reveal delay={80}>
+              <p className="text-[11px] tracking-[0.2em] text-[#93a0af] mb-3">兼務</p>
+            </Reveal>
+            <div className="space-y-3">
+              {concurrent.map((text, i) => (
+                <Reveal key={text} delay={100 + i * 60}>
+                  <p className="text-sm text-[#5b6975] leading-relaxed">{text}</p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+
+          {/* それ以外：2列 */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-14 md:gap-16">
+            {/* 左：職歴＋委員歴 */}
+            <div className="space-y-12">
               <div>
                 <Reveal>
                   <h3 className="text-base font-medium text-[#1f3a5f] mb-6 pb-3 border-b border-[#0f766e]/25">職歴</h3>
@@ -497,22 +517,53 @@ export default function Home() {
                   ))}
                 </div>
               </div>
+
+              <div>
+                <Reveal>
+                  <h3 className="text-base font-medium text-[#1f3a5f] mb-6 pb-3 border-b border-[#0f766e]/25">委員歴</h3>
+                </Reveal>
+                <div className="space-y-5">
+                  {committees.map((c, i) => (
+                    <Reveal key={c.text} delay={i * 70}>
+                      <div className="flex gap-4 text-sm">
+                        <span className="text-[#7f8ea0] shrink-0 w-24 tabular-nums">{c.year}</span>
+                        <span className="text-[#2b3742] leading-relaxed">{c.text}</span>
+                      </div>
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            {/* 右：学歴 */}
-            <div>
-              <Reveal>
-                <h3 className="text-base font-medium text-[#1f3a5f] mb-6 pb-3 border-b border-[#0f766e]/25">学歴</h3>
-              </Reveal>
-              <div className="space-y-5">
-                {education.map((e, i) => (
-                  <Reveal key={e.text} delay={i * 70}>
-                    <div className="flex gap-4 text-sm">
-                      <span className="text-[#7f8ea0] shrink-0 w-10 tabular-nums leading-relaxed">{e.year}</span>
-                      <span className="text-[#2b3742] leading-relaxed">{e.text}</span>
-                    </div>
-                  </Reveal>
-                ))}
+            {/* 右：学歴＋参加学会 */}
+            <div className="space-y-12">
+              <div>
+                <Reveal>
+                  <h3 className="text-base font-medium text-[#1f3a5f] mb-6 pb-3 border-b border-[#0f766e]/25">学歴</h3>
+                </Reveal>
+                <div className="space-y-5">
+                  {education.map((e, i) => (
+                    <Reveal key={e.text} delay={i * 70}>
+                      <div className="flex gap-4 text-sm">
+                        <span className="text-[#7f8ea0] shrink-0 w-10 tabular-nums leading-relaxed">{e.year}</span>
+                        <span className="text-[#2b3742] leading-relaxed">{e.text}</span>
+                      </div>
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <Reveal>
+                  <h3 className="text-base font-medium text-[#1f3a5f] mb-6 pb-3 border-b border-[#0f766e]/25">参加学会</h3>
+                </Reveal>
+                <div className="space-y-3">
+                  {societies.map((name, i) => (
+                    <Reveal key={name} delay={i * 50}>
+                      <p className="text-sm text-[#2b3742] leading-relaxed">{name}</p>
+                    </Reveal>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
