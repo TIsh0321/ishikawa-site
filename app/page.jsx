@@ -71,8 +71,8 @@ function HeroCanvas() {
       dots = []; const n = Math.round((W * H) / 5200);
       for (let i = 0; i < n; i++) dots.push({ x: Math.random() * W, y: Math.random() * H, r: (0.8 + Math.random() * 1.8) * 1.3 * (0.7 + Math.random() * 0.6), ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 0.8, c: bright[Math.floor(Math.random() * bright.length)], k: spd(), vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12, pulse: Math.random() < 0.1 });
       net = []; const nn = Math.round((W * H) / 3200);
-      for (let i = 0; i < nn; i++) { const hub = Math.random() < 0.09;
-        net.push({ k: spd(), x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * (hub ? 0.09 : 0.18), vy: (Math.random() - 0.5) * (hub ? 0.09 : 0.18), r: hub ? 3.4 + Math.random() * 2.4 : 0.7 + Math.random() * 1.9, hub, reach: hub ? 2.1 : 1, c: hub ? pal.tealSoft : Math.random() < 0.25 ? pal.tealSoft : pal.navySoft }); }
+      for (let i = 0; i < nn; i++) { const hub = Math.random() < 0.09 * 1.3;
+        net.push({ k: spd(), x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * (hub ? 0.09 : 0.18), vy: (Math.random() - 0.5) * (hub ? 0.09 : 0.18), r: hub ? 3.4 + Math.random() * 2.4 : 0.7 + Math.random() * 1.9, hub, reach: hub ? 2.1 : 1, c: bright[Math.floor(Math.random() * bright.length)] }); }
     }
     function resize() {
       const w = cv.clientWidth, h = cv.clientHeight;
@@ -125,7 +125,7 @@ function HeroCanvas() {
         for (let j = i + 1; j < net.length; j++) { const b = net[j]; const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
           const reach = Math.max(a.reach, b.reach), R2 = L2 * reach * reach;
           if (d2 < R2) { const hubLine = a.hub || b.hub; ctx.lineWidth = hubLine ? 0.9 : 0.6; ctx.strokeStyle = `rgba(${hubLine ? (a.hub ? a.c : b.c) : a.c},${(1 - d2 / R2) * (hubLine ? 0.16 : 0.1)})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } } }
-      for (const d of net) { ctx.fillStyle = `rgba(${d.c},${d.hub ? 0.32 : 0.22})`; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill(); }
+      for (const d of net) { ctx.fillStyle = `rgba(${d.c},${d.hub ? 0.5 : 0.4})`; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill(); }
     }
     const draw = { a: drawA, b: drawB, c: drawC }[mode];
     function frame(now) { t = now; draw(); if (!reduce) raf = requestAnimationFrame(frame); }
