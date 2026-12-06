@@ -575,7 +575,6 @@ export default function Home() {
 
       {/* ── RESEARCH（英語論文カード） ── */}
       <section id="research" className="relative px-6 py-28 md:py-36 bg-[#f2f4f7] border-y border-black/5 overflow-hidden">
-        <GeoBg className="absolute -left-24 -bottom-16 w-[440px] h-[440px] hidden md:block" opacity={0.09} />
         <div className="relative max-w-4xl mx-auto">
           <div className="text-center mb-14">
             <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">RESEARCH</p></Reveal>
