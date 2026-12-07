@@ -407,12 +407,16 @@ export default function Home() {
               MEDICAL INFORMATICS ・ HEALTH POLICY
             </p>
           </Reveal>
+          <Reveal delay={100}>
+            <p className="mb-5 text-[16.8px] md:text-[19.2px] font-bold text-[#1f3a5f] leading-relaxed">
+              京都大学 国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター
+            </p>
+          </Reveal>
           <Reveal delay={150}>
             <h1 className="text-4xl md:text-6xl font-light tracking-wide text-[#1f3a5f]">石川 智基</h1>
           </Reveal>
           <Reveal delay={300}>
             <p className="mt-6 text-sm md:text-base text-[#5b6975] leading-relaxed">
-              京都大学 国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター<br />
               データにもとづく医療の研究と教育
             </p>
           </Reveal>
