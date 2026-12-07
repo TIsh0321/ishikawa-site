@@ -417,7 +417,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={300}>
             <p className="mt-6 text-sm md:text-base text-[#5b6975] leading-relaxed">
-              データにもとづく医療の研究と教育
+              立場をこえて、データ科学から医療と社会、教育を考える
             </p>
           </Reveal>
           <Reveal delay={450}>
