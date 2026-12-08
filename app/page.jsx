@@ -140,36 +140,6 @@ function HeroCanvas() {
   return <canvas ref={ref} className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true" />;
 }
 
-// 幾何学的な透かし（同心円＋放射線）
-// サーバーとブラウザで座標がずれないよう小数2桁に丸める
-const polar = (i, r) => {
-  const a = (i * Math.PI) / 6;
-  return [Number((200 + Math.cos(a) * r).toFixed(2)), Number((200 + Math.sin(a) * r).toFixed(2))];
-};
-
-function GeoBg({ className, opacity = 0.06 }) {
-  return (
-    <svg className={className} viewBox="0 0 400 400" aria-hidden="true" style={{ opacity }}>
-      <g fill="none" stroke="#0f766e" strokeWidth="1">
-        {[50, 95, 140, 185].map((r) => (
-          <circle key={r} cx="200" cy="200" r={r} />
-        ))}
-        {Array.from({ length: 12 }).map((_, i) => {
-          const [x1, y1] = polar(i, 50);
-          const [x2, y2] = polar(i, 185);
-          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />;
-        })}
-      </g>
-      <g fill="#0f766e">
-        {[0, 3, 6, 9].map((i) => {
-          const [cx, cy] = polar(i, 140);
-          return <circle key={i} cx={cx} cy={cy} r="4" />;
-        })}
-      </g>
-    </svg>
-  );
-}
-
 // 折りたたみ表示（クリックで開閉）
 function Fold({ label, children, open = false }) {
   return (
@@ -424,6 +394,10 @@ export default function Home() {
             <a href="#about" className="inline-block mt-12 text-xs tracking-[0.25em] text-[#0f766e] border-b border-[#0f766e]/40 pb-1 hover:border-[#0f766e] transition">
               LEARN MORE ↓
             </a>
+            <div className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-[#0f766e]">
+              <a href="https://researchmap.jp/ish0321" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">researchmap ↗</a>
+              <a href="https://ds.k.kyoto-u.ac.jp/" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">京都大学 CIREDS ↗</a>
+            </div>
           </Reveal>
         </div>
       </section>
@@ -440,7 +414,8 @@ export default function Home() {
             </p>
           </Reveal>
           <Reveal delay={250}>
-            <div className="mt-12 flex flex-wrap justify-center gap-3">
+            <p className="mt-14 mb-5 text-[11px] tracking-[0.35em] text-[#7f8ea0]">FIELDS</p>
+            <div className="flex flex-wrap justify-center gap-3">
               {interests.map((k) => (
                 <span key={k} className="text-xs tracking-wide border border-[#0f766e]/20 rounded-full px-4 py-1.5 text-[#5b6975]">
                   {k}
@@ -473,7 +448,6 @@ export default function Home() {
 
       {/* ── 経歴 ── */}
       <section className="relative px-6 py-28 md:py-36 bg-white overflow-hidden">
-        <GeoBg className="absolute -right-24 -top-12 w-[440px] h-[440px] hidden md:block" opacity={0.09} />
         <div className="relative max-w-4xl mx-auto">
           <Reveal>
             <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-12 text-center">CAREER</p>
