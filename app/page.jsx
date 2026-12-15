@@ -441,8 +441,9 @@ export default function Home() {
               <h1 className="text-5xl md:text-7xl font-medium tracking-wide">Tomoki Ishikawa</h1>
             </Reveal>
             <Reveal delay={300}>
-              <p className="mt-6 text-[19px] md:text-[23px] italic font-medium leading-relaxed text-white/95">
-                Exploring healthcare, society, and education through data science, across perspectives
+              <p className="mt-8 text-[12px] md:text-[13px] tracking-[0.4em] font-semibold text-white/85">VISION</p>
+              <p className="mt-2 text-[19px] md:text-[23px] italic font-medium leading-relaxed text-white/95">
+                Toward health, society, and education.<br className="md:hidden" /> Practicing science to go beyond data.
               </p>
             </Reveal>
             <Reveal delay={450}>
@@ -476,11 +477,12 @@ export default function Home() {
               </p>
               <h1 className="mt-8 text-4xl md:text-[64px] md:leading-tight font-medium tracking-wide text-[#1f3a5f]">Tomoki Ishikawa</h1>
               <p lang="ja" className="mt-1 text-sm md:text-base tracking-[0.3em] text-[#1f3a5f]" style={{ fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif' }}>石川 智基</p>
-              <p className="mt-8 text-sm md:text-lg italic text-[#5b6975] leading-relaxed">
-                Exploring healthcare, society, and education<br className="md:hidden" /> through data science, across perspectives
+              <p className="mt-8 text-xs md:text-[13px] font-semibold tracking-[0.4em] text-[#0f766e]">VISION</p>
+              <p className="mt-2 text-sm md:text-lg italic text-[#5b6975] leading-relaxed">
+                Toward health, society, and education.<br className="md:hidden" /> Practicing science to go beyond data.
               </p>
               <p lang="ja" className="mt-1 text-[11px] md:text-xs tracking-wider text-[#5b6975] leading-relaxed" style={{ fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif' }}>
-                立場をこえて、データ科学から医療と社会、教育を考える
+                健康・社会・教育へ。データを超えるために、科学する
               </p>
             </div>
           </Reveal>
