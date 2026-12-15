@@ -452,6 +452,7 @@ export default function Home() {
               <div className="mt-8 flex flex-wrap justify-start gap-x-8 gap-y-3 text-[17px] font-semibold">
                 <a href="https://researchmap.jp/ish0321" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">researchmap ↗</a>
                 <a href="https://ds.k.kyoto-u.ac.jp/" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">CIREDS, Kyoto University ↗</a>
+                <a href="https://orcid.org/0000-0001-8725-6508" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">ORCID ↗</a>
               </div>
             </Reveal>
           </div>
@@ -462,30 +463,29 @@ export default function Home() {
               MEDICAL INFORMATICS ・ HEALTH POLICY
             </p>
           </Reveal>
-          {/* 日本語ブロック */}
+          {/* 日本語（左）と英語（右）を並べる。英語はセリフ体、名前を最も大きく */}
           <Reveal delay={100}>
-            <div lang="ja">
-              <p className="text-3xl md:text-5xl font-light tracking-wide text-[#1f3a5f]">京都大学</p>
-              <p className="mt-2 text-xs md:text-[13px] font-bold text-[#1f3a5f] leading-relaxed">
-                国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター
-              </p>
-              <h1 className="mt-5 text-3xl md:text-5xl font-light tracking-wide text-[#1f3a5f]">石川 智基</h1>
-              <p className="mt-2 text-xs md:text-[13px] text-[#5b6975] leading-relaxed">
-                立場をこえて、データ科学から医療と社会、教育を考える
-              </p>
-            </div>
-          </Reveal>
-          {/* 英語ブロック */}
-          <Reveal delay={250}>
-            <div lang="en" className="mt-9 pt-9 border-t border-[#1f3a5f]/15">
-              <p className="text-3xl md:text-5xl font-light tracking-wide text-[#1f3a5f]">Kyoto University</p>
-              <p className="mt-2 text-xs md:text-[13px] font-bold text-[#1f3a5f] leading-relaxed">
-                Center for Innovative Research and Education in Data Science,<br className="md:hidden" /> Institute for Liberal Arts and Sciences
-              </p>
-              <p className="mt-5 text-3xl md:text-5xl font-light tracking-wide text-[#1f3a5f]">Tomoki Ishikawa</p>
-              <p className="mt-2 text-xs md:text-[13px] text-[#5b6975] leading-relaxed">
-                Exploring healthcare, society, and education through data science, across perspectives
-              </p>
+            <div className="grid md:grid-cols-2 max-w-5xl mx-auto md:divide-x divide-[#1f3a5f]/15">
+              <div lang="ja" className="px-4 md:px-8 pb-8 md:pb-0 md:py-4">
+                <p className="text-base md:text-lg font-medium tracking-[0.3em] text-[#1f3a5f]">京都大学</p>
+                <p className="mt-1 text-[11px] md:text-xs md:whitespace-nowrap tracking-wider text-[#5b6975] leading-relaxed">
+                  国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター
+                </p>
+                <h1 className="mt-6 text-4xl md:text-[52px] whitespace-nowrap font-light tracking-[0.12em] text-[#1f3a5f]">石川 智基</h1>
+                <p className="mt-6 text-xs md:text-[13px] tracking-wider text-[#5b6975] leading-loose">
+                  立場をこえて、データ科学から<br />医療と社会、教育を考える
+                </p>
+              </div>
+              <div lang="en" className="px-4 md:px-8 pt-8 md:pt-4 pb-0 border-t md:border-t-0 border-[#1f3a5f]/15" style={{ fontFamily: '"Cormorant Garamond", "Times New Roman", serif' }}>
+                <p className="text-lg md:text-xl font-semibold tracking-[0.2em] text-[#1f3a5f] uppercase">Kyoto University</p>
+                <p className="mt-1 text-[13px] md:text-sm italic text-[#5b6975] leading-relaxed">
+                  Center for Innovative Research and Education<br />in Data Science, Institute for Liberal Arts and Sciences
+                </p>
+                <p className="mt-6 text-4xl md:text-[56px] whitespace-nowrap font-medium tracking-wide text-[#1f3a5f]">Tomoki Ishikawa</p>
+                <p className="mt-6 text-sm md:text-base italic text-[#5b6975] leading-relaxed">
+                  Exploring healthcare, society, and education<br />through data science, across perspectives
+                </p>
+              </div>
             </div>
           </Reveal>
           <Reveal delay={450}>
@@ -495,6 +495,7 @@ export default function Home() {
             <div className={`mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-[#0f766e] ${left ? "justify-start" : "justify-center"}`}>
               <a href="https://researchmap.jp/ish0321" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">researchmap ↗</a>
               <a href="https://ds.k.kyoto-u.ac.jp/" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">京都大学 CIREDS ↗</a>
+              <a href="https://orcid.org/0000-0001-8725-6508" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">ORCID ↗</a>
             </div>
           </Reveal>
         </div>
