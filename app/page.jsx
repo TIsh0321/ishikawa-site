@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { allPapers, isMe } from "./publications";
+import { HERO_IMAGES } from "./heroImages";
 
 // ── パレット ──
 //  紺 #1f3a5f（見出し・フッター） / ティール #0f766e（リンク・ホバー・バッジ・透かし）
@@ -41,14 +42,13 @@ function Reveal({ children, delay = 0, className = "" }) {
 //  a: 光のにじみ（モネの色の小さな色斑がゆっくり漂う）
 //  b: 点描の呼吸（約1割の点が白く光りながら大きさが1割増えて戻る）
 //  c: 動くネットワーク（白基調、ハブを持つ淡いネットワーク）
-function HeroCanvas() {
+function HeroCanvas({ mode }) {
   const ref = useRef(null);
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
     const ctx = cv.getContext("2d");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mode = ["a", "b", "c"][Math.floor(Math.random() * 3)];
     let W = 0, H = 0, DPR, t = 0, raf = 0;
     const mouse = { x: 0.5, y: 0.5 };
     const pal = { navySoft: "140,160,185", tealSoft: "110,170,160", navy: "31,58,95", teal: "15,118,110", gold: "196,160,90" };
@@ -136,8 +136,50 @@ function HeroCanvas() {
     window.addEventListener("pointermove", onMove);
     resize(); frame(performance.now());
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", onResize); window.removeEventListener("pointermove", onMove); };
-  }, []);
+  }, [mode]);
   return <canvas ref={ref} className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true" />;
+}
+
+// ── タイプD：白黒写真。1枚はゆっくりズームイン＋移動、複数枚はクロスフェードのスライドショー ──
+const KB_MOVES = [["-2.5%", "-1.5%"], ["2.5%", "-1%"], ["-2%", "1.5%"], ["2%", "1.2%"]];
+function HeroSlides({ images }) {
+  const [cur, setCur] = useState(0);
+  const [prev, setPrev] = useState(null);
+  useEffect(() => {
+    if (images.length < 2) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    const id = setInterval(() => setCur((c) => { setPrev(c); return (c + 1) % images.length; }), 9000);
+    return () => clearInterval(id);
+  }, [images.length]);
+  useEffect(() => {
+    if (prev === null) return;
+    const id = setTimeout(() => setPrev(null), 2200);
+    return () => clearTimeout(id);
+  }, [prev]);
+  // 新しい写真は上に重ねてフェードイン。前の写真は下に残し、フェード完了後に外す
+  const slide = (i) => {
+    const [x, y] = KB_MOVES[i % KB_MOVES.length];
+    return (
+      <div key={i} className="hero-fade absolute inset-0">
+        <img
+          src={images[i]}
+          alt=""
+          className="hero-kb absolute inset-0 w-full h-full object-cover"
+          style={{ filter: "grayscale(1)", "--kb-x": x, "--kb-y": y, "--kb-dur": images.length > 1 ? "14s" : "40s" }}
+        />
+      </div>
+    );
+  };
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-[#f2f4f7]" aria-hidden="true">
+      {prev !== null && slide(prev)}
+      {slide(cur)}
+      {/* 文字が読めるよう白をかぶせ、下端は次のセクションへなじませる */}
+      <div className="absolute inset-0 bg-white/50" />
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-white" />
+    </div>
+  );
 }
 
 // 折りたたみ表示（クリックで開閉）
@@ -193,6 +235,13 @@ function Pager({ items, perPage = 5, render }) {
 }
 
 export default function Home() {
+  // ヒーローの背景は読み込みごとにランダム。画像があるときだけ D（白黒写真）も候補に入る
+  const [mode, setMode] = useState(null);
+  useEffect(() => {
+    const pool = HERO_IMAGES.length ? ["a", "b", "c", "d"] : ["a", "b", "c"];
+    setMode(pool[Math.floor(Math.random() * pool.length)]);
+  }, []);
+  const left = mode === "d";
   const interests = ["医療情報学", "医療政策", "医療経済", "臨床疫学"];
 
   const profile = [
@@ -368,12 +417,13 @@ export default function Home() {
       </header>
 
       {/* ── ヒーロー ── */}
-      <section id="top" className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden">
+      <section id="top" className={`relative min-h-screen flex flex-col justify-center px-6 overflow-hidden ${left ? "items-start text-left md:px-20 lg:px-32" : "items-center text-center"}`}>
         <div className="absolute inset-0 bg-white" />
-        <HeroCanvas />
+        {mode && mode !== "d" && <HeroCanvas mode={mode} />}
+        {left && <HeroSlides images={HERO_IMAGES} />}
         <div className="relative">
           <Reveal>
-            <p className="text-[11px] tracking-[0.4em] text-[#7f8ea0] mb-6">
+            <p className={`text-[11px] tracking-[0.4em] ${left ? "text-[#2b3742]" : "text-[#7f8ea0]"} mb-6`}>
               MEDICAL INFORMATICS ・ HEALTH POLICY
             </p>
           </Reveal>
@@ -387,13 +437,13 @@ export default function Home() {
           </Reveal>
           <Reveal delay={150}>
             <h1 className="text-4xl md:text-6xl font-light tracking-wide text-[#1f3a5f]">石川 智基</h1>
-            <p className="mt-3 text-sm md:text-base tracking-[0.25em] text-[#5b6975]">Tomoki Ishikawa</p>
+            <p className={`mt-3 text-sm md:text-base tracking-[0.25em] ${left ? "text-[#2b3742]" : "text-[#5b6975]"}`}>Tomoki Ishikawa</p>
           </Reveal>
           <Reveal delay={300}>
-            <p className="mt-6 text-sm md:text-base text-[#5b6975] leading-relaxed">
+            <p className={`mt-6 text-sm md:text-base ${left ? "text-[#2b3742]" : "text-[#5b6975]"} leading-relaxed`}>
               立場をこえて、データ科学から医療と社会、教育を考える
             </p>
-            <p className="mt-1 text-xs md:text-[13px] text-[#7f8ea0] leading-relaxed">
+            <p className={`mt-1 text-xs md:text-[13px] ${left ? "text-[#2b3742]" : "text-[#7f8ea0]"} leading-relaxed`}>
               Exploring healthcare, society, and education through data science, across perspectives
             </p>
           </Reveal>
@@ -401,7 +451,7 @@ export default function Home() {
             <a href="#about" className="inline-block mt-12 text-xs tracking-[0.25em] text-[#0f766e] border-b border-[#0f766e]/40 pb-1 hover:border-[#0f766e] transition">
               LEARN MORE ↓
             </a>
-            <div className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-[#0f766e]">
+            <div className={`mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-[#0f766e] ${left ? "justify-start" : "justify-center"}`}>
               <a href="https://researchmap.jp/ish0321" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">researchmap ↗</a>
               <a href="https://ds.k.kyoto-u.ac.jp/" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">京都大学 CIREDS ↗</a>
             </div>
