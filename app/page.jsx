@@ -462,27 +462,31 @@ export default function Home() {
               MEDICAL INFORMATICS ・ HEALTH POLICY
             </p>
           </Reveal>
+          {/* 日本語ブロック */}
           <Reveal delay={100}>
-            <p className="text-4xl md:text-6xl font-light tracking-wide text-[#1f3a5f]">京都大学</p>
-            <p className="mt-3 text-sm md:text-base tracking-[0.25em] text-[#5b6975]">Kyoto University</p>
-            <p className="mt-5 mb-5 text-[16.8px] md:text-[19.2px] font-bold text-[#1f3a5f] leading-relaxed">
-              国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター
-            </p>
-            <p className="mb-5 -mt-3 text-[12px] md:text-[13px] text-[#1f3a5f] leading-relaxed">
-              Center for Innovative Research and Education in Data Science,<br className="md:hidden" /> Institute for Liberal Arts and Sciences
-            </p>
+            <div lang="ja">
+              <p className="text-3xl md:text-5xl font-light tracking-wide text-[#1f3a5f]">京都大学</p>
+              <p className="mt-2 text-xs md:text-[13px] font-bold text-[#1f3a5f] leading-relaxed">
+                国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター
+              </p>
+              <h1 className="mt-5 text-3xl md:text-5xl font-light tracking-wide text-[#1f3a5f]">石川 智基</h1>
+              <p className="mt-2 text-xs md:text-[13px] text-[#5b6975] leading-relaxed">
+                立場をこえて、データ科学から医療と社会、教育を考える
+              </p>
+            </div>
           </Reveal>
-          <Reveal delay={150}>
-            <h1 className="text-4xl md:text-6xl font-light tracking-wide text-[#1f3a5f]">石川 智基</h1>
-            <p className={`mt-3 text-sm md:text-base tracking-[0.25em] ${left ? "text-[#2b3742]" : "text-[#5b6975]"}`}>Tomoki Ishikawa</p>
-          </Reveal>
-          <Reveal delay={300}>
-            <p className={`mt-6 text-sm md:text-base ${left ? "text-[#2b3742]" : "text-[#5b6975]"} leading-relaxed`}>
-              立場をこえて、データ科学から医療と社会、教育を考える
-            </p>
-            <p className={`mt-1 text-xs md:text-[13px] ${left ? "text-[#2b3742]" : "text-[#7f8ea0]"} leading-relaxed`}>
-              Exploring healthcare, society, and education through data science, across perspectives
-            </p>
+          {/* 英語ブロック */}
+          <Reveal delay={250}>
+            <div lang="en" className="mt-9 pt-9 border-t border-[#1f3a5f]/15">
+              <p className="text-3xl md:text-5xl font-light tracking-wide text-[#1f3a5f]">Kyoto University</p>
+              <p className="mt-2 text-xs md:text-[13px] font-bold text-[#1f3a5f] leading-relaxed">
+                Center for Innovative Research and Education in Data Science,<br className="md:hidden" /> Institute for Liberal Arts and Sciences
+              </p>
+              <p className="mt-5 text-3xl md:text-5xl font-light tracking-wide text-[#1f3a5f]">Tomoki Ishikawa</p>
+              <p className="mt-2 text-xs md:text-[13px] text-[#5b6975] leading-relaxed">
+                Exploring healthcare, society, and education through data science, across perspectives
+              </p>
+            </div>
           </Reveal>
           <Reveal delay={450}>
             <a href="#about" className="inline-block mt-12 text-xs tracking-[0.25em] text-[#0f766e] border-b border-[#0f766e]/40 pb-1 hover:border-[#0f766e] transition">
