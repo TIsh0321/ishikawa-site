@@ -453,6 +453,7 @@ export default function Home() {
                 <a href="https://researchmap.jp/ish0321" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">researchmap ↗</a>
                 <a href="https://ds.k.kyoto-u.ac.jp/" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">CIREDS, Kyoto University ↗</a>
                 <a href="https://orcid.org/0000-0001-8725-6508" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">ORCID ↗</a>
+              <a href="https://scholar.google.com/citations?user=Spoi8SEAAAAJ&hl=ja" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">Google Scholar ↗</a>
               </div>
             </Reveal>
           </div>
@@ -491,6 +492,7 @@ export default function Home() {
               <a href="https://researchmap.jp/ish0321" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">researchmap ↗</a>
               <a href="https://ds.k.kyoto-u.ac.jp/" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">京都大学 CIREDS ↗</a>
               <a href="https://orcid.org/0000-0001-8725-6508" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">ORCID ↗</a>
+              <a href="https://scholar.google.com/citations?user=Spoi8SEAAAAJ&hl=ja" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">Google Scholar ↗</a>
             </div>
           </Reveal>
         </div>
