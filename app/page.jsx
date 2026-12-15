@@ -426,8 +426,8 @@ export default function Home() {
           /* タイプD：英語のみ・セリフ体・白文字 */
           <div className="relative text-white" style={{ fontFamily: '"Cormorant Garamond", "Times New Roman", serif', textShadow: "0 1px 14px rgba(0,0,0,.45)" }}>
             <Reveal>
-              <p className="text-[12px] md:text-[13px] tracking-[0.4em] font-semibold text-white/85 mb-6">
-                MEDICAL INFORMATICS ・ HEALTH POLICY
+              <p className="text-[11px] md:text-[13px] tracking-[0.12em] md:tracking-[0.4em] font-semibold text-white/85 mb-6">
+                DATA SCIENCE ・ MEDICAL INFORMATICS ・ HEALTH POLICY
               </p>
             </Reveal>
             <Reveal delay={100}>
@@ -461,8 +461,8 @@ export default function Home() {
         ) : (
         <div className="relative">
           <Reveal>
-            <p className={`text-[11px] tracking-[0.4em] ${left ? "text-[#2b3742]" : "text-[#7f8ea0]"} mb-6`}>
-              MEDICAL INFORMATICS ・ HEALTH POLICY
+            <p className={`text-[10px] md:text-[11px] tracking-[0.12em] md:tracking-[0.4em] ${left ? "text-[#2b3742]" : "text-[#7f8ea0]"} mb-6`}>
+              DATA SCIENCE ・ MEDICAL INFORMATICS ・ HEALTH POLICY
             </p>
           </Reveal>
           {/* 1列。英語（セリフ体）を主にし、その下に日本語（明朝体）を小さく添える */}
