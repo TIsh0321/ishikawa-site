@@ -1,28 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#bcd6ee"/>
-      <stop offset="0.55" stop-color="#e6eef6"/>
-      <stop offset="1" stop-color="#cfe2c6"/>
-    </linearGradient>
-    <clipPath id="c"><rect width="64" height="64" rx="14"/></clipPath>
-  </defs>
-  <g clip-path="url(#c)">
-    <rect width="64" height="64" fill="url(#g)"/>
-    <!-- 空：青と淡い紫の筆触 -->
-    <ellipse cx="14" cy="12" rx="13" ry="8" fill="#6098d2" opacity=".55" transform="rotate(-14 14 12)"/>
-    <ellipse cx="40" cy="8" rx="14" ry="7" fill="#a896cd" opacity=".5" transform="rotate(8 40 8)"/>
-    <ellipse cx="56" cy="20" rx="11" ry="7" fill="#7fb0dc" opacity=".55" transform="rotate(-20 56 20)"/>
-    <ellipse cx="28" cy="24" rx="12" ry="6" fill="#f0f6fc" opacity=".8" transform="rotate(-6 28 24)"/>
-    <!-- 光：黄色の差し色 -->
-    <circle cx="47" cy="33" r="6" fill="#e4cd6e" opacity=".75"/>
-    <!-- 草地：緑と花の点 -->
-    <ellipse cx="12" cy="50" rx="14" ry="8" fill="#76a862" opacity=".8" transform="rotate(-10 12 50)"/>
-    <ellipse cx="36" cy="55" rx="16" ry="8" fill="#5f9a54" opacity=".8" transform="rotate(6 36 55)"/>
-    <ellipse cx="57" cy="48" rx="11" ry="8" fill="#8cbc72" opacity=".8" transform="rotate(-16 57 48)"/>
-    <ellipse cx="26" cy="40" rx="9" ry="5" fill="#a8cc88" opacity=".7" transform="rotate(12 26 40)"/>
-    <circle cx="18" cy="44" r="2.4" fill="#e4cd6e"/>
-    <circle cx="44" cy="50" r="2.2" fill="#d99ac0"/>
-    <circle cx="31" cy="48" r="2" fill="#f4f0e6"/>
+  <rect width="64" height="64" rx="14" fill="#f4f6fa"/>
+  <!-- 辺 -->
+  <g stroke="#1f3a5f" stroke-width="2.6" stroke-linecap="round" opacity=".55">
+    <line x1="32" y1="33" x2="14" y2="16"/>
+    <line x1="32" y1="33" x2="50" y2="14"/>
+    <line x1="32" y1="33" x2="52" y2="42"/>
+    <line x1="32" y1="33" x2="30" y2="54"/>
+    <line x1="32" y1="33" x2="11" y2="44"/>
+    <line x1="14" y1="16" x2="50" y2="14"/>
+    <line x1="52" y1="42" x2="30" y2="54"/>
+    <line x1="11" y1="44" x2="30" y2="54"/>
   </g>
+  <!-- 節点：ネイビーのハブと、色違いの節点 -->
+  <circle cx="32" cy="33" r="9" fill="#1f3a5f"/>
+  <circle cx="14" cy="16" r="6" fill="#e85d75"/>
+  <circle cx="50" cy="14" r="6.5" fill="#f4a231"/>
+  <circle cx="52" cy="42" r="6" fill="#3aa0d6"/>
+  <circle cx="30" cy="54" r="5.5" fill="#2eab78"/>
+  <circle cx="11" cy="44" r="5.5" fill="#8b5cd6"/>
 </svg>
