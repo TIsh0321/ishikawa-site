@@ -18,10 +18,10 @@ body {
 /* ヒーロー タイプD：白黒写真のゆっくりしたズームイン＋移動 */
 @keyframes hero-kenburns {
   from { transform: scale(1.04) translate(0, 0); }
-  to { transform: scale(1.22) translate(var(--kb-x, -2.5%), var(--kb-y, -1.5%)); }
+  to { transform: scale(1.16) translate(var(--kb-x, -2.5%), var(--kb-y, -1.5%)); }
 }
 .hero-kb {
-  animation: hero-kenburns var(--kb-dur, 16s) ease-out forwards;
+  animation: hero-kenburns var(--kb-dur, 40s) linear forwards;
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {

@@ -166,7 +166,7 @@ function HeroSlides({ images }) {
           src={images[i]}
           alt=""
           className="hero-kb absolute inset-0 w-full h-full object-cover"
-          style={{ filter: "grayscale(1)", "--kb-x": x, "--kb-y": y, "--kb-dur": images.length > 1 ? "14s" : "40s" }}
+          style={{ filter: "grayscale(1)", "--kb-x": x, "--kb-y": y, "--kb-dur": images.length > 1 ? "40s" : "90s" }}
         />
       </div>
     );
