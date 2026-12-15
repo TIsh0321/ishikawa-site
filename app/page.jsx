@@ -431,9 +431,10 @@ export default function Home() {
               </p>
             </Reveal>
             <Reveal delay={100}>
-              <p className="mb-6 text-[19px] md:text-[24px] font-bold leading-snug">
+              <p className="text-5xl md:text-7xl font-medium tracking-wide">Kyoto University</p>
+              <p className="mt-3 mb-8 text-[19px] md:text-[24px] font-bold leading-snug">
                 Center for Innovative Research and Education in Data Science<br />
-                <span className="font-semibold text-white/90">Institute for Liberal Arts and Sciences, Kyoto University</span>
+                <span className="font-semibold text-white/90">Institute for Liberal Arts and Sciences</span>
               </p>
             </Reveal>
             <Reveal delay={150}>
@@ -462,11 +463,13 @@ export default function Home() {
             </p>
           </Reveal>
           <Reveal delay={100}>
-            <p className="mb-5 text-[16.8px] md:text-[19.2px] font-bold text-[#1f3a5f] leading-relaxed">
-              京都大学 国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター
+            <p className="text-4xl md:text-6xl font-light tracking-wide text-[#1f3a5f]">京都大学</p>
+            <p className="mt-3 text-sm md:text-base tracking-[0.25em] text-[#5b6975]">Kyoto University</p>
+            <p className="mt-5 mb-5 text-[16.8px] md:text-[19.2px] font-bold text-[#1f3a5f] leading-relaxed">
+              国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター
             </p>
             <p className="mb-5 -mt-3 text-[12px] md:text-[13px] text-[#1f3a5f] leading-relaxed">
-              Center for Innovative Research and Education in Data Science,<br className="md:hidden" /> Institute for Liberal Arts and Sciences, Kyoto University
+              Center for Innovative Research and Education in Data Science,<br className="md:hidden" /> Institute for Liberal Arts and Sciences
             </p>
           </Reveal>
           <Reveal delay={150}>
