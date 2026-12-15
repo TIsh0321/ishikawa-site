@@ -458,7 +458,7 @@ export default function Home() {
             <Reveal delay={300}>
               <p className="mt-8 text-[12px] md:text-[13px] tracking-[0.4em] font-semibold text-white/85">VISION</p>
               <p className="mt-2 text-[19px] md:text-[23px] italic font-medium leading-relaxed text-white/95">
-                Toward health, society, and education.<br className="md:hidden" /> Practicing science to go beyond data.
+                Toward health, society, and education<br className="md:hidden" /> beyond data.
               </p>
             </Reveal>
             <Reveal delay={450}>
@@ -494,10 +494,10 @@ export default function Home() {
               <p lang="ja" className="mt-1 text-sm md:text-base tracking-[0.3em] text-[#1f3a5f]" style={{ fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif' }}>石川 智基</p>
               <p className="mt-8 text-xs md:text-[13px] font-semibold tracking-[0.4em] text-[#0f766e]">VISION</p>
               <p className="mt-2 text-sm md:text-lg italic text-[#5b6975] leading-relaxed">
-                Toward health, society, and education.<br className="md:hidden" /> Practicing science to go beyond data.
+                Toward health, society, and education<br className="md:hidden" /> beyond data.
               </p>
               <p lang="ja" className="mt-1 text-[11px] md:text-xs tracking-wider text-[#5b6975] leading-relaxed" style={{ fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif' }}>
-                健康・社会・教育へ。データを超えるために、科学する
+                データを超えた健康・社会・教育へ向けて
               </p>
             </div>
           </Reveal>
