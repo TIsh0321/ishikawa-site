@@ -149,7 +149,7 @@ function HeroSlides({ images }) {
     if (images.length < 2) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
-    const id = setInterval(() => setCur((c) => { setPrev(c); return (c + 1) % images.length; }), 9000);
+    const id = setInterval(() => setCur((c) => { setPrev(c); return (c + 1) % images.length; }), 12000);
     return () => clearInterval(id);
   }, [images.length]);
   useEffect(() => {
@@ -175,9 +175,10 @@ function HeroSlides({ images }) {
     <div className="absolute inset-0 overflow-hidden bg-[#f2f4f7]" aria-hidden="true">
       {prev !== null && slide(prev)}
       {slide(cur)}
-      {/* 文字が読めるよう白をかぶせ、下端は次のセクションへなじませる */}
-      <div className="absolute inset-0 bg-white/50" />
-      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-white" />
+      {/* 文字が読めるよう暗い紺をかぶせ、下端は次のセクションへなじませる */}
+      <div className="absolute inset-0 bg-[#0b1626]/55" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0b1626]/60 via-[#0b1626]/20 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-white" />
     </div>
   );
 }
@@ -421,6 +422,39 @@ export default function Home() {
         <div className="absolute inset-0 bg-white" />
         {mode && mode !== "d" && <HeroCanvas mode={mode} />}
         {left && <HeroSlides images={HERO_IMAGES} />}
+        {left ? (
+          /* タイプD：英語のみ・セリフ体・白文字 */
+          <div className="relative text-white" style={{ fontFamily: '"Cormorant Garamond", "Times New Roman", serif', textShadow: "0 1px 14px rgba(0,0,0,.45)" }}>
+            <Reveal>
+              <p className="text-[12px] md:text-[13px] tracking-[0.4em] font-semibold text-white/85 mb-6">
+                MEDICAL INFORMATICS ・ HEALTH POLICY
+              </p>
+            </Reveal>
+            <Reveal delay={100}>
+              <p className="mb-6 text-[19px] md:text-[24px] font-bold leading-snug">
+                Center for Innovative Research and Education in Data Science<br />
+                <span className="font-semibold text-white/90">Institute for Liberal Arts and Sciences, Kyoto University</span>
+              </p>
+            </Reveal>
+            <Reveal delay={150}>
+              <h1 className="text-5xl md:text-7xl font-medium tracking-wide">Tomoki Ishikawa</h1>
+            </Reveal>
+            <Reveal delay={300}>
+              <p className="mt-6 text-[19px] md:text-[23px] italic font-medium leading-relaxed text-white/95">
+                Exploring healthcare, society, and education through data science, across perspectives
+              </p>
+            </Reveal>
+            <Reveal delay={450}>
+              <a href="#about" className="inline-block mt-12 text-sm tracking-[0.25em] font-semibold border-b border-white/60 pb-1 hover:border-white transition">
+                LEARN MORE ↓
+              </a>
+              <div className="mt-8 flex flex-wrap justify-start gap-x-8 gap-y-3 text-[17px] font-semibold">
+                <a href="https://researchmap.jp/ish0321" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">researchmap ↗</a>
+                <a href="https://ds.k.kyoto-u.ac.jp/" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">CIREDS, Kyoto University ↗</a>
+              </div>
+            </Reveal>
+          </div>
+        ) : (
         <div className="relative">
           <Reveal>
             <p className={`text-[11px] tracking-[0.4em] ${left ? "text-[#2b3742]" : "text-[#7f8ea0]"} mb-6`}>
@@ -457,10 +491,11 @@ export default function Home() {
             </div>
           </Reveal>
         </div>
+        )}
       </section>
 
       {/* ── ABOUT ── */}
-      <section id="about" className="px-6 py-28 md:py-36 bg-white">
+      <section id="about" className="px-6 py-16 md:py-20 bg-white">
         <div className="max-w-3xl mx-auto text-center">
           <Reveal>
             <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-6">ABOUT</p>
@@ -471,7 +506,7 @@ export default function Home() {
             </p>
           </Reveal>
           <Reveal delay={250}>
-            <p className="mt-14 mb-5 text-[11px] tracking-[0.35em] text-[#7f8ea0]">FIELDS</p>
+            <p className="mt-10 mb-5 text-[11px] tracking-[0.35em] text-[#7f8ea0]">FIELDS</p>
             <div className="flex flex-wrap justify-center gap-3">
               {interests.map((k) => (
                 <span key={k} className="text-xs tracking-wide border border-[#0f766e]/20 rounded-full px-4 py-1.5 text-[#5b6975]">
@@ -484,10 +519,10 @@ export default function Home() {
       </section>
 
       {/* ── プロフィール（3列 / レスポンシブで1列） ── */}
-      <section className="relative px-6 py-24 md:py-32 bg-[#f2f4f7] border-y border-black/5 overflow-hidden">
+      <section className="relative px-6 py-14 md:py-[72px] bg-[#f2f4f7] border-y border-black/5 overflow-hidden">
         <div className="relative max-w-5xl mx-auto">
           <Reveal>
-            <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-12 text-center">PROFILE</p>
+            <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-8 text-center">PROFILE</p>
           </Reveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
             {profile.map((p, i) => (
@@ -504,14 +539,14 @@ export default function Home() {
       </section>
 
       {/* ── 経歴 ── */}
-      <section className="relative px-6 py-28 md:py-36 bg-white overflow-hidden">
+      <section className="relative px-6 py-16 md:py-20 bg-white overflow-hidden">
         <div className="relative max-w-4xl mx-auto">
           <Reveal>
-            <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-12 text-center">CAREER</p>
+            <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-8 text-center">CAREER</p>
           </Reveal>
 
           {/* 現職：1列 */}
-          <div className="mb-14 md:mb-16">
+          <div className="mb-10 md:mb-12">
             <Reveal>
               <h3 className="text-base font-medium text-[#1f3a5f] mb-6 pb-3 border-b border-[#0f766e]/25">現職</h3>
             </Reveal>
@@ -609,9 +644,9 @@ export default function Home() {
       </section>
 
       {/* ── RESEARCH（英語論文カード） ── */}
-      <section id="research" className="relative px-6 py-28 md:py-36 bg-[#f2f4f7] border-y border-black/5 overflow-hidden">
+      <section id="research" className="relative px-6 py-16 md:py-20 bg-[#f2f4f7] border-y border-black/5 overflow-hidden">
         <div className="relative max-w-4xl mx-auto">
-          <div className="text-center mb-14">
+          <div className="text-center mb-10">
             <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">RESEARCH</p></Reveal>
             <Reveal delay={100}><h2 className="text-2xl md:text-3xl font-light text-[#1f3a5f]">論文</h2></Reveal>
             <Reveal delay={180}>
@@ -686,9 +721,9 @@ export default function Home() {
       </section>
 
       {/* ── 研究プロジェクト（研究費・助成金） ── */}
-      <section id="projects" className="px-6 py-28 md:py-36 bg-white border-t border-black/5">
+      <section id="projects" className="px-6 py-16 md:py-20 bg-white border-t border-black/5">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-14">
+          <div className="text-center mb-10">
             <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">FUNDING</p></Reveal>
             <Reveal delay={100}><h2 className="text-2xl md:text-3xl font-light text-[#1f3a5f]">研究プロジェクト</h2></Reveal>
             <Reveal delay={180}>
@@ -733,9 +768,9 @@ export default function Home() {
       </section>
 
       {/* ── TEACHING ── */}
-      <section id="teaching" className="px-6 py-28 md:py-36 bg-white">
+      <section id="teaching" className="px-6 py-16 md:py-20 bg-white">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-14">
+          <div className="text-center mb-10">
             <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">TEACHING</p></Reveal>
             <Reveal delay={100}><h2 className="text-2xl md:text-3xl font-light text-[#1f3a5f]">教育</h2></Reveal>
             <Reveal delay={180}>
@@ -769,7 +804,7 @@ export default function Home() {
       </section>
 
       {/* ── CONTACT ── */}
-      <section id="contact" className="px-6 py-28 md:py-36 bg-[#f2f4f7] border-t border-black/5">
+      <section id="contact" className="px-6 py-16 md:py-20 bg-[#f2f4f7] border-t border-black/5">
         <div className="max-w-3xl mx-auto text-center">
           <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">CONTACT</p></Reveal>
           <Reveal delay={100}>
