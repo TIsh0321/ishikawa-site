@@ -422,6 +422,21 @@ export default function Home() {
         <div className="absolute inset-0 bg-white" />
         {mode && mode !== "d" && <HeroCanvas mode={mode} />}
         {left && <HeroSlides images={HERO_IMAGES} />}
+        {/* デザイン切替（控えめ） */}
+        <div className="absolute top-[88px] md:top-20 right-3 md:right-5 z-20 flex items-center gap-0.5 text-[10px] font-medium text-[#7f8ea0] opacity-50 hover:opacity-100 focus-within:opacity-100 transition-opacity" role="group" aria-label="背景デザインの切り替え">
+          {(HERO_IMAGES.length ? ["a", "b", "c", "d"] : ["a", "b", "c"]).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setMode(m)}
+              aria-label={`背景デザイン ${m.toUpperCase()}`}
+              aria-pressed={mode === m}
+              className={`w-5 h-5 rounded-full leading-none transition-colors hover:text-[#0f766e] ${mode === m ? "bg-[#0f766e]/15 text-[#0f766e]" : ""}`}
+            >
+              {m.toUpperCase()}
+            </button>
+          ))}
+        </div>
         {left ? (
           /* タイプD：英語のみ・セリフ体・白文字 */
           <div className="relative text-white" style={{ fontFamily: '"Cormorant Garamond", "Times New Roman", serif', textShadow: "0 1px 14px rgba(0,0,0,.45)" }}>
