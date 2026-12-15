@@ -463,29 +463,24 @@ export default function Home() {
               MEDICAL INFORMATICS ・ HEALTH POLICY
             </p>
           </Reveal>
-          {/* 日本語（左）と英語（右）を並べる。英語はセリフ体、名前を最も大きく */}
+          {/* 1列。英語（セリフ体）を主にし、その下に日本語（明朝体）を小さく添える */}
           <Reveal delay={100}>
-            <div className="grid md:grid-cols-2 max-w-5xl mx-auto md:divide-x divide-[#1f3a5f]/15">
-              <div lang="ja" className="px-4 md:px-8 pb-8 md:pb-0 md:py-4">
-                <p className="text-base md:text-lg font-medium tracking-[0.3em] text-[#1f3a5f]">京都大学</p>
-                <p className="mt-1 text-[11px] md:text-xs md:whitespace-nowrap tracking-wider text-[#5b6975] leading-relaxed">
-                  国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター
-                </p>
-                <h1 className="mt-6 text-4xl md:text-[52px] whitespace-nowrap font-light tracking-[0.12em] text-[#1f3a5f]">石川 智基</h1>
-                <p className="mt-6 text-xs md:text-[13px] tracking-wider text-[#5b6975] leading-loose">
-                  立場をこえて、データ科学から<br />医療と社会、教育を考える
-                </p>
-              </div>
-              <div lang="en" className="px-4 md:px-8 pt-8 md:pt-4 pb-0 border-t md:border-t-0 border-[#1f3a5f]/15" style={{ fontFamily: '"Cormorant Garamond", "Times New Roman", serif' }}>
-                <p className="text-lg md:text-xl font-semibold tracking-[0.2em] text-[#1f3a5f] uppercase">Kyoto University</p>
-                <p className="mt-1 text-[13px] md:text-sm italic text-[#5b6975] leading-relaxed">
-                  Center for Innovative Research and Education<br />in Data Science, Institute for Liberal Arts and Sciences
-                </p>
-                <p className="mt-6 text-4xl md:text-[56px] whitespace-nowrap font-medium tracking-wide text-[#1f3a5f]">Tomoki Ishikawa</p>
-                <p className="mt-6 text-sm md:text-base italic text-[#5b6975] leading-relaxed">
-                  Exploring healthcare, society, and education<br />through data science, across perspectives
-                </p>
-              </div>
+            <div className="max-w-3xl mx-auto" style={{ fontFamily: '"Cormorant Garamond", "Times New Roman", serif' }}>
+              <p className="text-lg md:text-xl font-semibold tracking-[0.2em] text-[#1f3a5f] uppercase">Kyoto University</p>
+              <p className="mt-1 text-[13px] md:text-sm italic text-[#5b6975] leading-relaxed">
+                Center for Innovative Research and Education in Data Science,<br className="md:hidden" /> Institute for Liberal Arts and Sciences
+              </p>
+              <p lang="ja" className="mt-1 text-[11px] md:text-xs tracking-wider text-[#5b6975] leading-relaxed" style={{ fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif' }}>
+                京都大学 国際高等教育院附属 <br className="md:hidden" />データ科学イノベーション教育研究センター
+              </p>
+              <h1 className="mt-8 text-4xl md:text-[64px] md:leading-tight font-medium tracking-wide text-[#1f3a5f]">Tomoki Ishikawa</h1>
+              <p lang="ja" className="mt-1 text-sm md:text-base tracking-[0.3em] text-[#1f3a5f]" style={{ fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif' }}>石川 智基</p>
+              <p className="mt-8 text-sm md:text-lg italic text-[#5b6975] leading-relaxed">
+                Exploring healthcare, society, and education<br className="md:hidden" /> through data science, across perspectives
+              </p>
+              <p lang="ja" className="mt-1 text-[11px] md:text-xs tracking-wider text-[#5b6975] leading-relaxed" style={{ fontFamily: '"Noto Serif JP", "Hiragino Mincho ProN", serif' }}>
+                立場をこえて、データ科学から医療と社会、教育を考える
+              </p>
             </div>
           </Reveal>
           <Reveal delay={450}>
