@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
-import { passwordFor, tokenFor, safeEqual, cookieName } from "../auth";
+import { tokenFor, safeEqual, cookieName } from "../auth";
 import { unlock } from "./actions";
 
 const material = [{ label: "講義スライド（準備中）", href: "#" }];
@@ -102,10 +102,10 @@ export default function CoursePage({ params, searchParams }) {
 
   const expected = tokenFor(params.slug);
   const given = cookies().get(cookieName(params.slug))?.value;
-  const authed = Boolean(expected && given && safeEqual(given, expected));
+  // パスワードを登録していない授業は、そのまま公開（保留中）。登録した授業だけ保護される
+  const authed = !expected || Boolean(given && safeEqual(given, expected));
 
   if (!authed) {
-    const configured = Boolean(passwordFor(params.slug));
     return (
       <div className="min-h-screen flex flex-col bg-white">
         <main className="flex-1 w-full max-w-md mx-auto px-6 py-16 md:py-24">
@@ -114,8 +114,7 @@ export default function CoursePage({ params, searchParams }) {
           </Link>
           <p className="mt-14 text-[11px] tracking-[0.2em] text-[#7f8ea0]">{course.field}</p>
           <h1 className="mt-3 text-2xl font-light text-[#1f3a5f] leading-snug">{course.name}</h1>
-          {configured ? (
-            <form action={unlock.bind(null, params.slug)} className="mt-10">
+          <form action={unlock.bind(null, params.slug)} className="mt-10">
               <label htmlFor="password" className="block text-xs tracking-[0.15em] text-[#7f8ea0] mb-2">
                 パスワード
               </label>
@@ -132,9 +131,6 @@ export default function CoursePage({ params, searchParams }) {
                 開く
               </button>
             </form>
-          ) : (
-            <p className="mt-10 text-sm text-[#5b6975]">このページは現在準備中です。</p>
-          )}
         </main>
       </div>
     );

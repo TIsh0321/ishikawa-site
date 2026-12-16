@@ -731,22 +731,23 @@ export default function Home() {
             </Reveal>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-5">
+          <div className="max-w-3xl mx-auto border-t border-black/10">
             {courses.map((c, i) => (
               <Reveal key={c.field} delay={i * 80}>
-                <div className="bg-[#f2f4f7] border border-black/10 rounded-lg p-7 h-full">
-                  <p className="text-[11px] tracking-[0.2em] text-[#93a0af] mb-5">{c.field}</p>
-                  <div className="flex flex-wrap gap-2">
+                <div className="grid md:grid-cols-[11rem_1fr] gap-x-8 gap-y-2 py-5 border-b border-black/10">
+                  <p className="text-[11px] tracking-[0.2em] text-[#93a0af] pt-1">{c.field}</p>
+                  <ul className="space-y-2">
                     {c.items.map((it) => (
-                      <Link
-                        key={it.slug}
-                        href={`/teaching/${it.slug}`}
-                        className="text-sm border border-black/10 rounded-full px-3.5 py-1 text-[#5b6975] hover:bg-[#0f766e] hover:text-white hover:border-[#0f766e] transition"
-                      >
-                        {it.name}
-                      </Link>
+                      <li key={it.slug}>
+                        <Link
+                          href={`/teaching/${it.slug}`}
+                          className="text-sm text-[#2b3742] hover:text-[#0f766e] hover:underline underline-offset-4 transition"
+                        >
+                          {it.name}
+                        </Link>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               </Reveal>
             ))}
