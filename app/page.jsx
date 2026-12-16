@@ -439,7 +439,10 @@ export default function Home() {
       <section className="relative px-6 py-16 md:py-20 bg-white overflow-hidden">
         <div className="relative max-w-4xl mx-auto">
           <Reveal>
-            <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-8 text-center">CAREER</p>
+            <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4 text-center">CAREER</p>
+          </Reveal>
+          <Reveal delay={100}>
+            <h2 className="text-2xl md:text-3xl font-light text-[#1f3a5f] text-center mb-10">経歴</h2>
           </Reveal>
 
           {/* 現職 */}
@@ -469,15 +472,16 @@ export default function Home() {
           </div>
 
           {/* 職歴・学歴・委員歴：タイムライン（1列） */}
+          <div className="mb-8">
+            <Reveal><h3 className="text-base font-medium text-[#1f3a5f] mb-4 pb-2 border-b border-[#0f766e]/25">学歴</h3></Reveal>
+            <Timeline items={education} />
+          </div>
+
           <Fold label="Other">
           <div className="space-y-8 px-1 py-6">
             <div>
               <Reveal><h3 className="text-base font-medium text-[#1f3a5f] mb-4 pb-2 border-b border-[#0f766e]/25">職歴</h3></Reveal>
               <Timeline items={pastPositions} />
-            </div>
-            <div>
-              <Reveal><h3 className="text-base font-medium text-[#1f3a5f] mb-4 pb-2 border-b border-[#0f766e]/25">学歴</h3></Reveal>
-              <Timeline items={education} />
             </div>
             <div>
               <Reveal><h3 className="text-base font-medium text-[#1f3a5f] mb-4 pb-2 border-b border-[#0f766e]/25">委員歴</h3></Reveal>
