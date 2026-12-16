@@ -583,7 +583,7 @@ export default function Home() {
           </div>
 
           {/* 職歴・学歴・委員歴：タイムライン（1列） */}
-          <Fold label="職歴・学歴・委員歴・参加学会を見る">
+          <Fold label="Other">
           <div className="space-y-8 px-1 py-6">
             <div>
               <Reveal><h3 className="text-base font-medium text-[#1f3a5f] mb-4 pb-2 border-b border-[#0f766e]/25">職歴</h3></Reveal>
