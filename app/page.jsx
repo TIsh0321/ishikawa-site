@@ -519,7 +519,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={100}>
             <p className="text-lg md:text-xl leading-loose text-[#2b3742] font-light">
-              医療情報学を軸に、特定の分野にとどまらず、データにもとづいて医療や社会の課題に向き合っています。分析から得られた知見を、政策や現場の議論に少しでも役立てられるよう、領域を横断した研究と教育に取り組んでいます。
+              医療情報学を軸に、領域を横断した研究と教育に取り組んでいます。レセプトや電子カルテなどの実データから、医療の利用や医療機関どうしの連携を調べ、その知見が政策や現場の議論に役立つことを願っています。教育では、実際のデータに触れながら、問いの立て方から結果の解釈までを学生と一緒に考えています。
             </p>
           </Reveal>
           <Reveal delay={250}>
@@ -531,20 +531,6 @@ export default function Home() {
                 </span>
               ))}
             </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ── プロフィール（3列 / レスポンシブで1列） ── */}
-      <section className="relative px-6 py-14 md:py-[72px] bg-[#f2f4f7] border-y border-black/5 overflow-hidden">
-        <div className="relative max-w-5xl mx-auto">
-          <Reveal>
-            <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-8 text-center">PROFILE</p>
-          </Reveal>
-          <Reveal delay={100}>
-            <p className="max-w-3xl mx-auto text-sm md:text-[15px] text-[#5b6975] leading-loose">
-              研究では、レセプトや電子カルテなどの実データを用いて、医療の利用や医療機関どうしの連携のようすを調べています。医療機関のつながりをネットワークとして捉える分析にも取り組んでいます。教育では、データサイエンス、公衆衛生・疫学、医療経営、経済にわたる科目を担当し、実際のデータに触れながら、問いの立て方から分析、結果の解釈までを学生と一緒に考えています。多様な組織やステークホルダーの方々と、データを介して考えを交わす機会も大切にしています。
-            </p>
           </Reveal>
         </div>
       </section>
