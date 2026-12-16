@@ -261,27 +261,6 @@ export default function Home() {
   const left = mode === "d";
   const interests = ["医療情報学", "医療政策", "医療経済", "臨床疫学"];
 
-  const profile = [
-    {
-      en: "RESEARCH",
-      title: "研究",
-      body:
-        "医療情報学を軸に、レセプトや電子カルテなどの実データを用いて、医療の利用や医療機関どうしの連携のようすを調べています。医療機関のつながりをネットワークとして捉える分析にも取り組んでいます。多様な組織やステークホルダーの方々と、データを介して対話を重ねることにも関心があります。",
-    },
-    {
-      en: "EDUCATION",
-      title: "教育",
-      body:
-        "データサイエンス、公衆衛生・疫学、医療経営、経済にわたる科目を担当しています。実際のデータに触れながら、問いの立て方から分析、結果の解釈までを学生と一緒に考える授業に取り組んでいます。",
-    },
-    {
-      en: "ENGAGEMENT",
-      title: "政策・社会への提言",
-      body:
-        "分析から得られた知見が、政策や現場の議論の材料になることを目指しています。多様な立場の方々と考えを交わす機会を大切にしています。",
-    },
-  ];
-
   const concurrent = [
     "旭川医科大学 社会医学講座 客員准教授",
     "自治医科大学 データサイエンスセンター 客員研究員",
@@ -562,17 +541,11 @@ export default function Home() {
           <Reveal>
             <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-8 text-center">PROFILE</p>
           </Reveal>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
-            {profile.map((p, i) => (
-              <Reveal key={p.en} delay={i * 120}>
-                <div className="text-center md:text-left">
-                  <p className="text-[10px] tracking-[0.3em] text-[#93a0af] mb-3">{p.en}</p>
-                  <h3 className="text-lg md:text-xl font-medium mb-4 text-[#1f3a5f]">{p.title}</h3>
-                  <p className="text-sm text-[#5b6975] leading-loose">{p.body}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal delay={100}>
+            <p className="max-w-3xl mx-auto text-sm md:text-[15px] text-[#5b6975] leading-loose">
+              医療情報学を軸に、レセプトや電子カルテなどの実データを用いて、医療の利用や医療機関どうしの連携のようすを調べています。医療機関のつながりをネットワークとして捉える分析にも取り組んでいます。教育では、データサイエンス、公衆衛生・疫学、医療経営、経済にわたる科目を担当し、実際のデータに触れながら、問いの立て方から分析、結果の解釈までを学生と一緒に考えています。分析から得られた知見が政策や現場の議論の材料になることを目指し、多様な組織やステークホルダーの方々と、データを介して考えを交わす機会を大切にしています。
+            </p>
+          </Reveal>
         </div>
       </section>
 
