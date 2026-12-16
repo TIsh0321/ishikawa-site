@@ -40,30 +40,33 @@ function dot(g, x, y, r, fill) {
 const SCENES = {
   p1(w, h) {
     const r = rng(11);
+    // 2つの層は同じ高さに重ね、点が混ざるようにする
     const strata = [
-      { c: "58,160,214", f: (x) => 0.34 + 0.08 * x + 0.13 * Math.sin(2.3 * Math.PI * x + 0.3) },
-      { c: "236,98,170", f: (x) => 0.69 - 0.07 * x - 0.13 * Math.sin(2.0 * Math.PI * x + 0.9) },
+      { c: "58,160,214", f: (x, t) => 0.48 + 0.1 * (x - 0.5) + 0.21 * Math.sin(2.3 * Math.PI * x + 0.3 + t * 0.32) },
+      { c: "236,98,170", f: (x, t) => 0.52 - 0.1 * (x - 0.5) - 0.21 * Math.sin(2.0 * Math.PI * x + 0.9 + t * 0.26) },
     ];
     for (const s of strata) {
-      // 単回帰（最小二乗直線）
+      s.pts = Array.from({ length: Math.min(190, Math.round((w * h) / 5600)) }, () => ({
+        x: r(), e: gauss(r) * 0.125, ph: r() * 7, sp: 0.8 + r() * 1.4, s: 2 + r() * 2.8,
+      }));
+    }
+    // 単回帰（最小二乗直線）の係数
+    const ols = (f, t) => {
       let sx = 0, sy = 0, sxx = 0, sxy = 0;
-      const n = 201;
+      const n = 61;
       for (let i = 0; i < n; i++) {
-        const x = i / (n - 1), y = s.f(x);
+        const x = i / (n - 1), y = f(x, t);
         sx += x; sy += y; sxx += x * x; sxy += x * y;
       }
-      s.b = (n * sxy - sx * sy) / (n * sxx - sx * sx);
-      s.a = (sy - s.b * sx) / n;
-      s.pts = Array.from({ length: Math.min(190, Math.round((w * h) / 5600)) }, () => {
-        const x = r();
-        return { x, y: s.f(x) + gauss(r) * 0.075, ph: r() * 7, sp: 0.2 + r() * 0.5, s: 2 + r() * 2.8 };
-      });
-    }
+      const b = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+      return [(sy - b * sx) / n, b];
+    };
     return (g, t) => {
       // 0 = 単回帰、1 = スプライン回帰（36秒で往復）
       const m = smooth((0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 36) - 0.08) / 0.84);
       for (const s of strata) {
-        const fit = (x) => (1 - m) * (s.a + s.b * x) + m * s.f(x);
+        const [a, b] = ols(s.f, t);
+        const fit = (x) => (1 - m) * (a + b * x) + m * s.f(x, t);
         g.beginPath();
         for (let i = 0; i <= 100; i++) g.lineTo((i / 100) * w, (fit(i / 100) - 0.075) * h);
         for (let i = 100; i >= 0; i--) g.lineTo((i / 100) * w, (fit(i / 100) + 0.075) * h);
@@ -76,7 +79,8 @@ const SCENES = {
         g.lineWidth = 1.8;
         g.stroke();
         for (const p of s.pts) {
-          dot(g, (p.x + 0.008 * Math.cos(t * p.sp + p.ph)) * w, (p.y + 0.018 * Math.sin(t * p.sp + p.ph)) * h, p.s, rgba(s.c, 0.75));
+          const x = p.x + 0.025 * Math.cos(t * p.sp + p.ph);
+          dot(g, x * w, (s.f(x, t) + p.e + 0.055 * Math.sin(t * p.sp + p.ph)) * h, p.s, rgba(s.c, 0.75));
         }
       }
     };
@@ -203,7 +207,7 @@ const SCENES = {
   },
 
   t2(w, h) {
-    const step = w < 600 ? 4.5 : 5.5, rad = step * 0.38;
+    const step = w < 600 ? 5.3 : 6.5, rad = step * 0.38;
     const x0 = w * 0.05, W = w * 0.9, base = h - 12, H = h * 0.7;
     const nCols = Math.floor(W / step), maxStack = Math.floor(H / step);
     const lgamma = (z) => {
@@ -216,8 +220,6 @@ const SCENES = {
     const pois = (k) => Math.exp(k * Math.log(lam) - lam - lgamma(k + 1));
     const pMax = pois(3.6);
     const normal = (u) => Math.exp(-((u - 0.5) ** 2) / (2 * 0.14 ** 2));
-    const pb = 0.65;
-    const bern = (u) => (Math.abs(u - 0.3) < 0.09 ? (1 - pb) / pb : Math.abs(u - 0.7) < 0.09 ? 1 : 0);
     const dists = [
       { dots: normal, line: normal },
       {
@@ -227,7 +229,6 @@ const SCENES = {
         },
         line: (u) => pois(Math.max(0, u * kMax - 0.5)) / pMax,
       },
-      { dots: bern, line: bern },
     ];
     const r = rng(55);
     for (const d of dists) {
@@ -287,7 +288,7 @@ const SCENES = {
       }
       return [gx, gy];
     };
-    const paths = Array.from({ length: w < 600 ? 36 : 80 }, () => {
+    const paths = Array.from({ length: w < 600 ? 65 : 150 }, () => {
       let x = r() * w, y = r() * h;
       const pts = [[x, y]];
       for (let i = 0; i < 160; i++) {
@@ -378,11 +379,15 @@ function Canvas({ kind }) {
 
 // 親の section には relative isolate overflow-hidden を付ける
 export default function SectionBg({ kinds }) {
-  const [kind, setKind] = useState(kinds[0]);
+  // 読み込みごとにランダム（サーバー描画との不一致を避けるため、表示後に決める）
+  const [kind, setKind] = useState(null);
+  useEffect(() => {
+    setKind(kinds[Math.floor(Math.random() * kinds.length)]);
+  }, []);
   return (
     <>
       <div aria-hidden="true" className="absolute inset-0 -z-10 pointer-events-none opacity-[0.25]">
-        <Canvas key={kind} kind={kind} />
+        {kind && <Canvas key={kind} kind={kind} />}
       </div>
       <div className="absolute top-3 right-3 md:right-5 z-20 flex items-center gap-0.5 text-[10px] text-[#7f8ea0] opacity-50 hover:opacity-100 focus-within:opacity-100 transition-opacity" role="group" aria-label="背景デザインの切り替え">
         {kinds.map((k) => (
