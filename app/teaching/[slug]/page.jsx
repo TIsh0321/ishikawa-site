@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { tokenFor, safeEqual, cookieName } from "../auth";
 import { unlock } from "./actions";
+import HeroCanvas from "../../HeroCanvas";
 
 const material = [{ label: "講義スライド（準備中）", href: "#" }];
 
@@ -107,7 +108,11 @@ export default function CoursePage({ params, searchParams }) {
 
   if (!authed) {
     return (
-      <div className="min-h-screen flex flex-col bg-white">
+      <div className="relative isolate min-h-screen flex flex-col bg-white">
+        {/* 背景：トップのパターンCと同じネットワーク */}
+        <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none">
+          <HeroCanvas mode="c" />
+        </div>
         <main className="flex-1 w-full max-w-md mx-auto px-6 py-16 md:py-24">
           <Link href="/#teaching" className="text-xs tracking-[0.15em] text-[#0f766e] hover:underline">
             ← 講義一覧へ戻る
@@ -137,7 +142,11 @@ export default function CoursePage({ params, searchParams }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="relative isolate min-h-screen flex flex-col bg-white">
+        {/* 背景：トップのパターンCと同じネットワーク */}
+        <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none">
+          <HeroCanvas mode="c" />
+        </div>
       <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-16 md:py-24">
         <Link href="/#teaching" className="text-xs tracking-[0.15em] text-[#0f766e] hover:underline">
           ← 講義一覧へ戻る
