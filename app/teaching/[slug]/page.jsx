@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { passwordFor, tokenFor, safeEqual, cookieName } from "../auth";
+import { unlock } from "./actions";
 
 const material = [{ label: "講義スライド（準備中）", href: "#" }];
 
@@ -85,20 +88,57 @@ const COURSES = {
   },
 };
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return Object.keys(COURSES).map((slug) => ({ slug }));
-}
+// 授業ごとにパスワードで保護する（ページの内容はサーバーで確認してから返す）
+export const dynamic = "force-dynamic";
 
 export function generateMetadata({ params }) {
   const course = COURSES[params.slug];
-  return course ? { title: `${course.name} | 石川 智基`, description: course.summary } : {};
+  return course ? { title: `${course.name} | 石川 智基`, robots: { index: false, follow: false } } : {};
 }
 
-export default function CoursePage({ params }) {
+export default function CoursePage({ params, searchParams }) {
   const course = COURSES[params.slug];
   if (!course) notFound();
+
+  const expected = tokenFor(params.slug);
+  const given = cookies().get(cookieName(params.slug))?.value;
+  const authed = Boolean(expected && given && safeEqual(given, expected));
+
+  if (!authed) {
+    const configured = Boolean(passwordFor(params.slug));
+    return (
+      <div className="min-h-screen flex flex-col bg-white">
+        <main className="flex-1 w-full max-w-md mx-auto px-6 py-16 md:py-24">
+          <Link href="/#teaching" className="text-xs tracking-[0.15em] text-[#0f766e] hover:underline">
+            ← 講義一覧へ戻る
+          </Link>
+          <p className="mt-14 text-[11px] tracking-[0.2em] text-[#7f8ea0]">{course.field}</p>
+          <h1 className="mt-3 text-2xl font-light text-[#1f3a5f] leading-snug">{course.name}</h1>
+          {configured ? (
+            <form action={unlock.bind(null, params.slug)} className="mt-10">
+              <label htmlFor="password" className="block text-xs tracking-[0.15em] text-[#7f8ea0] mb-2">
+                パスワード
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autoComplete="current-password"
+                className="w-full border border-black/15 rounded px-3 py-2 text-sm text-[#2b3742] focus:outline-none focus:border-[#0f766e]"
+              />
+              {searchParams?.e && <p className="mt-3 text-xs text-[#b4493f]">パスワードが違います。</p>}
+              <button type="submit" className="mt-5 text-xs tracking-[0.2em] text-[#0f766e] border-b border-[#0f766e]/40 pb-1 hover:border-[#0f766e]">
+                開く
+              </button>
+            </form>
+          ) : (
+            <p className="mt-10 text-sm text-[#5b6975]">このページは現在準備中です。</p>
+          )}
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
