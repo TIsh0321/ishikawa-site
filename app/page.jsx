@@ -417,9 +417,10 @@ export default function Home() {
             <p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-6">ABOUT</p>
           </Reveal>
           <Reveal delay={100}>
-            <p className="text-lg md:text-xl leading-loose text-[#2b3742] font-light">
-              医療情報学を軸に、領域を横断した研究と教育に取り組んでいます。日常にあふれるリアルワールドデータを高度に利用する分析技術を開発しながら、生活を支える政策や現場の議論に貢献する成果を創出すべく研究に取り組んでいます。<br />教育では、実際のデータに触れながら、結果の解釈と結論にたどり着くまでのプロセスを一緒に伴走します。本質的に解きたい問いの定式化を通じて、解にたどり着くまでの道を共に歩めるよう考えて臨んでいます。
-            </p>
+            <div className="max-w-2xl mx-auto space-y-5 text-left text-sm md:text-[15px] leading-[2.1] text-[#2b3742]">
+              <p>医療情報学を軸に、領域を横断した研究と教育に取り組んでいます。日常にあふれるリアルワールドデータを高度に利用する分析技術を開発しながら、生活を支える政策や現場の議論に貢献する成果を創出すべく研究に取り組んでいます。</p>
+              <p>教育では、実際のデータに触れながら、結果の解釈と結論にたどり着くまでのプロセスを一緒に伴走します。本質的に解きたい問いの定式化を通じて、解にたどり着くまでの道を共に歩めるよう考えて臨んでいます。</p>
+            </div>
           </Reveal>
           <Reveal delay={250}>
             <p className="mt-10 mb-5 text-[11px] tracking-[0.35em] text-[#7f8ea0]">FIELDS</p>
