@@ -5,6 +5,7 @@ import Link from "next/link";
 import { allPapers, isMe } from "./publications";
 import { HERO_IMAGES } from "./heroImages";
 import HeroCanvas from "./HeroCanvas";
+import SectionBg from "./SectionBg";
 
 // ── パレット ──
 //  紺 #1f3a5f（見出し・フッター） / ティール #0f766e（リンク・ホバー・バッジ・透かし）
@@ -576,7 +577,8 @@ export default function Home() {
       </section>
 
       {/* ── 研究プロジェクト（研究費・助成金） ── */}
-      <section id="projects" className="px-6 py-16 md:py-20 bg-white border-t border-black/5">
+      <section id="projects" className="relative isolate overflow-hidden px-6 py-16 md:py-20 bg-white border-t border-black/5">
+        <SectionBg kinds={["p1", "p2", "p3"]} />
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
             <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">FUNDING</p></Reveal>
@@ -623,7 +625,8 @@ export default function Home() {
       </section>
 
       {/* ── TEACHING ── */}
-      <section id="teaching" className="px-6 py-16 md:py-20 bg-white">
+      <section id="teaching" className="relative isolate overflow-hidden px-6 py-16 md:py-20 bg-white border-t border-black/5">
+        <SectionBg kinds={["t1", "t2", "t3"]} />
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
             <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">TEACHING</p></Reveal>
