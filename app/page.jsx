@@ -240,8 +240,8 @@ function Timeline({ items }) {
     <ol className="relative border-l border-[#0f766e]/25 ml-[5px]">
       {items.map((it, i) => (
         <Reveal key={it.text} delay={i * 50}>
-          <li className="relative pl-6 pb-3 last:pb-0 flex gap-4 text-sm">
-            <span className="absolute -left-[5px] top-[7px] w-[9px] h-[9px] rounded-full bg-white border-2 border-[#0f766e]" />
+          <li className="relative pl-6 py-2 flex gap-4 text-sm">
+            <span className="absolute -left-[5px] top-[15px] w-[9px] h-[9px] rounded-full bg-white border-2 border-[#0f766e]" />
             <span className="text-[#7f8ea0] shrink-0 w-10 tabular-nums leading-relaxed">{it.year}</span>
             <span className="text-[#2b3742] leading-relaxed">{it.text}</span>
           </li>
@@ -583,7 +583,8 @@ export default function Home() {
           </div>
 
           {/* 職歴・学歴・委員歴：タイムライン（1列） */}
-          <div className="space-y-8">
+          <Fold label="職歴・学歴・委員歴・参加学会を見る">
+          <div className="space-y-8 px-1 py-6">
             <div>
               <Reveal><h3 className="text-base font-medium text-[#1f3a5f] mb-4 pb-2 border-b border-[#0f766e]/25">職歴</h3></Reveal>
               <Timeline items={pastPositions} />
@@ -603,6 +604,7 @@ export default function Home() {
               </Reveal>
             </div>
           </div>
+          </Fold>
         </div>
       </section>
 
