@@ -2,7 +2,7 @@ import Script from "next/script";
 
 // Google アナリティクス（GA4）の測定 ID（G- で始まる文字列）をここに入れる。
 // 空のままなら、計測用のコードは読み込まれない。
-const GA_ID = "";
+const GA_ID = "G-VWVMTTBWP1";
 
 export default function Analytics() {
   if (!GA_ID) return null;
