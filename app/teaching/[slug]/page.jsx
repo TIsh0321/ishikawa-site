@@ -110,7 +110,7 @@ export default function CoursePage({ params, searchParams }) {
     return (
       <div className="relative isolate min-h-screen flex flex-col bg-white">
         {/* 背景：トップのパターンCと同じネットワーク */}
-        <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none">
+        <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none opacity-[0.35]">
           <HeroCanvas mode="c" />
         </div>
         <main className="flex-1 w-full max-w-md mx-auto px-6 py-16 md:py-24">
@@ -144,7 +144,7 @@ export default function CoursePage({ params, searchParams }) {
   return (
     <div className="relative isolate min-h-screen flex flex-col bg-white">
         {/* 背景：トップのパターンCと同じネットワーク */}
-        <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none">
+        <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none opacity-[0.35]">
           <HeroCanvas mode="c" />
         </div>
       <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-16 md:py-24">
