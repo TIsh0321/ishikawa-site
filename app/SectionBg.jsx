@@ -40,26 +40,44 @@ function dot(g, x, y, r, fill) {
 const SCENES = {
   p1(w, h) {
     const r = rng(11);
-    const pts = Array.from({ length: Math.min(320, Math.round((w * h) / 3200)) }, () => ({
-      x: r(), e: gauss(r) * 0.11, ph: r() * 7, sp: 0.2 + r() * 0.5,
-      s: 2 + r() * 3.2, c: COLORS[Math.floor(r() * COLORS.length)],
-    }));
-    const f = (x, t) => 0.5 + 0.17 * Math.sin(2.2 * Math.PI * x + t * 0.16) + 0.07 * Math.sin(5 * x + t * 0.1);
+    const strata = [
+      { c: "58,160,214", f: (x) => 0.34 + 0.08 * x + 0.13 * Math.sin(2.3 * Math.PI * x + 0.3) },
+      { c: "236,98,170", f: (x) => 0.69 - 0.07 * x - 0.13 * Math.sin(2.0 * Math.PI * x + 0.9) },
+    ];
+    for (const s of strata) {
+      // 単回帰（最小二乗直線）
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      const n = 201;
+      for (let i = 0; i < n; i++) {
+        const x = i / (n - 1), y = s.f(x);
+        sx += x; sy += y; sxx += x * x; sxy += x * y;
+      }
+      s.b = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+      s.a = (sy - s.b * sx) / n;
+      s.pts = Array.from({ length: Math.min(190, Math.round((w * h) / 5600)) }, () => {
+        const x = r();
+        return { x, y: s.f(x) + gauss(r) * 0.075, ph: r() * 7, sp: 0.2 + r() * 0.5, s: 2 + r() * 2.8 };
+      });
+    }
     return (g, t) => {
-      g.beginPath();
-      for (let i = 0; i <= 80; i++) g.lineTo((i / 80) * w, (f(i / 80, t) - 0.11) * h);
-      for (let i = 80; i >= 0; i--) g.lineTo((i / 80) * w, (f(i / 80, t) + 0.11) * h);
-      g.closePath();
-      g.fillStyle = "rgba(15,118,110,0.13)";
-      g.fill();
-      g.beginPath();
-      for (let i = 0; i <= 120; i++) g.lineTo((i / 120) * w, f(i / 120, t) * h);
-      g.strokeStyle = "rgba(31,58,95,0.75)";
-      g.lineWidth = 1.5;
-      g.stroke();
-      for (const p of pts) {
-        const x = p.x + 0.012 * Math.cos(t * p.sp + p.ph);
-        dot(g, x * w, (f(x, t) + p.e + 0.03 * Math.sin(t * p.sp + p.ph)) * h, p.s, rgba(p.c, 0.8));
+      // 0 = 単回帰、1 = スプライン回帰（36秒で往復）
+      const m = smooth((0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 36) - 0.08) / 0.84);
+      for (const s of strata) {
+        const fit = (x) => (1 - m) * (s.a + s.b * x) + m * s.f(x);
+        g.beginPath();
+        for (let i = 0; i <= 100; i++) g.lineTo((i / 100) * w, (fit(i / 100) - 0.075) * h);
+        for (let i = 100; i >= 0; i--) g.lineTo((i / 100) * w, (fit(i / 100) + 0.075) * h);
+        g.closePath();
+        g.fillStyle = rgba(s.c, 0.11);
+        g.fill();
+        g.beginPath();
+        for (let i = 0; i <= 140; i++) g.lineTo((i / 140) * w, fit(i / 140) * h);
+        g.strokeStyle = rgba(s.c, 0.95);
+        g.lineWidth = 1.8;
+        g.stroke();
+        for (const p of s.pts) {
+          dot(g, (p.x + 0.008 * Math.cos(t * p.sp + p.ph)) * w, (p.y + 0.018 * Math.sin(t * p.sp + p.ph)) * h, p.s, rgba(s.c, 0.75));
+        }
       }
     };
   },
@@ -76,7 +94,7 @@ const SCENES = {
       ph: r() * 7, sp: 0.15 + r() * 0.35, s: 2 + r() * 3,
     }));
     return (g, t) => {
-      const m = smooth((0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 32) - 0.1) / 0.8);
+      const m = smooth((0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 14) - 0.1) / 0.8);
       for (const p of pts) {
         const c = centers[p.k];
         const ax = p.x * w + 25 * Math.cos(t * p.sp + p.ph), ay = p.y * h + 25 * Math.sin(t * p.sp + p.ph);
@@ -88,19 +106,19 @@ const SCENES = {
 
   p3(w, h) {
     const r = rng(33);
-    const cols = [[0.07, 6], [0.5, 4], [0.93, 6]].map(([x, n]) =>
+    const cols = [[0.06, 11], [0.35, 8], [0.65, 8], [0.94, 11]].map(([x, n]) =>
       Array.from({ length: n }, (_, i) => ({
         x: (x + (r() - 0.5) * 0.07) * w, y: ((i + 0.3 + r() * 0.4) / n) * h,
-        s: 5 + r() * 7, c: COLORS[Math.floor(r() * COLORS.length)],
+        s: 4 + r() * 6, c: COLORS[Math.floor(r() * COLORS.length)],
       }))
     );
     const edges = [];
-    for (let ci = 0; ci < 2; ci++)
+    for (let ci = 0; ci < cols.length - 1; ci++)
       for (const a of cols[ci]) {
         const n = 2 + Math.floor(r() * 2);
         for (let j = 0; j < n; j++) edges.push([a, cols[ci + 1][Math.floor(r() * cols[ci + 1].length)]]);
       }
-    const parts = Array.from({ length: edges.length * 5 }, (_, i) => ({
+    const parts = Array.from({ length: edges.length * 8 }, (_, i) => ({
       e: edges[i % edges.length], ph: r(), sp: 0.035 + r() * 0.06, s: 2 + r() * 2.2,
     }));
     const at = (a, b, u) => {
@@ -131,7 +149,7 @@ const SCENES = {
 
   t1(w, h) {
     const count = Math.max(2, Math.round(w / 380));
-    const period = 22, depth = 5;
+    const period = 11, depth = 5;
     const cache = new Map();
     const build = (i, cycle) => {
       const r = rng(1000 + i * 97 + cycle * 13);
@@ -154,7 +172,7 @@ const SCENES = {
     };
     return (g, t) => {
       for (let i = 0; i < count; i++) {
-        const tt = t + (i * period) / count + 9;
+        const tt = t + (i * period) / count + 4.5;
         const cycle = Math.floor(tt / period), u = tt % period;
         const key = `${i}:${cycle}`;
         if (!cache.has(key)) {
@@ -162,8 +180,8 @@ const SCENES = {
           cache.set(key, build(i, cycle));
         }
         const { root, edges, leaves } = cache.get(key);
-        const fade = 1 - smooth((u - (period - 4)) / 4);
-        const lv = (u / 12) * depth;
+        const fade = 1 - smooth((u - (period - 2)) / 2);
+        const lv = (u / 5.5) * depth;
         g.lineWidth = 1.1;
         for (const [a, b] of edges) {
           const k = smooth(lv - a.d);
@@ -185,27 +203,71 @@ const SCENES = {
   },
 
   t2(w, h) {
+    const step = w < 600 ? 4.5 : 5.5, rad = step * 0.38;
+    const x0 = w * 0.05, W = w * 0.9, base = h - 12, H = h * 0.7;
+    const nCols = Math.floor(W / step), maxStack = Math.floor(H / step);
+    const lgamma = (z) => {
+      // Stirling 近似（z を大きい側へずらして精度を確保）
+      let shift = 0, x = z;
+      while (x < 7) { shift += Math.log(x); x += 1; }
+      return (x - 0.5) * Math.log(x) - x + 0.5 * Math.log(2 * Math.PI) + 1 / (12 * x) - shift;
+    };
+    const lam = 4, kMax = 13;
+    const pois = (k) => Math.exp(k * Math.log(lam) - lam - lgamma(k + 1));
+    const pMax = pois(3.6);
+    const normal = (u) => Math.exp(-((u - 0.5) ** 2) / (2 * 0.14 ** 2));
+    const pb = 0.65;
+    const bern = (u) => (Math.abs(u - 0.3) < 0.09 ? (1 - pb) / pb : Math.abs(u - 0.7) < 0.09 ? 1 : 0);
+    const dists = [
+      { dots: normal, line: normal },
+      {
+        dots: (u) => {
+          const z = u * kMax, k = Math.floor(z);
+          return Math.abs(z - k - 0.5) < 0.36 ? pois(k) / pMax : 0;
+        },
+        line: (u) => pois(Math.max(0, u * kMax - 0.5)) / pMax,
+      },
+      { dots: bern, line: bern },
+    ];
     const r = rng(55);
-    const bins = w < 600 ? 21 : 35, bw = (w * 0.9) / bins, x0 = w * 0.05;
-    const N = bins * 13;
-    const stack = new Array(bins).fill(0);
-    const pts = Array.from({ length: N }, (_, i) => {
-      let b;
-      do b = Math.round((bins - 1) / 2 + gauss(r) * (bins / 6));
-      while (b < 0 || b >= bins);
-      return { b, n: stack[b]++, t0: (i / N) * 26, c: COLORS[Math.floor(r() * COLORS.length)] };
-    });
-    const step = Math.min(bw * 0.85, (h * 0.75) / Math.max(...stack));
-    const rad = Math.min(bw, step) * 0.4;
+    for (const d of dists) {
+      d.groups = COLORS.map(() => []);
+      for (let c = 0; c < nCols; c++) {
+        const v = d.dots((c + 0.5) / nCols);
+        if (v <= 0) continue;
+        const count = Math.round(v * maxStack * (0.93 + r() * 0.1));
+        for (let n = 0; n < count; n++)
+          d.groups[Math.floor(r() * COLORS.length)].push({
+            x: x0 + (c + 0.5) * step, y: base - (n + 0.5) * step, t0: (n / maxStack) * 6 + r() * 1.6,
+          });
+      }
+    }
+    const period = 19;
     return (g, t) => {
-      const u = (t + 20) % 38;
-      const fade = 1 - smooth((u - 34) / 4);
-      for (const p of pts) {
-        const k = (u - p.t0) / 2.6;
-        if (k <= 0) continue;
-        const ty = h - 12 - (p.n + 0.5) * step;
-        const kk = Math.min(1, k);
-        dot(g, x0 + (p.b + 0.5) * bw, -10 + (ty + 10) * kk * kk, rad, rgba(p.c, 0.8 * fade));
+      const d = dists[Math.floor(t / period) % dists.length], u = t % period;
+      const fade = 1 - smooth((u - 17) / 2);
+      d.groups.forEach((list, ci) => {
+        g.beginPath();
+        for (const p of list) {
+          const k = (u - p.t0) / 1.6;
+          if (k <= 0) continue;
+          const kk = Math.min(1, k), y = -10 + (p.y + 10) * kk * kk;
+          g.moveTo(p.x + rad, y);
+          g.arc(p.x, y, rad, 0, Math.PI * 2);
+        }
+        g.fillStyle = rgba(COLORS[ci], 0.8 * fade);
+        g.fill();
+      });
+      // 積み終わったあとに、密度の近似線をゆっくり引く
+      const prog = smooth((u - 9.3) / 4.5);
+      if (prog > 0) {
+        g.beginPath();
+        const n = 500;
+        for (let i = 0; i <= n * prog; i++) g.lineTo(x0 + (i / n) * W, base - d.line(i / n) * maxStack * step);
+        g.strokeStyle = rgba("31,58,95", fade);
+        g.lineWidth = 2;
+        g.lineJoin = "round";
+        g.stroke();
       }
     };
   },
@@ -214,9 +276,8 @@ const SCENES = {
     const r = rng(66);
     const s = Math.min(w, h);
     const wells = [
-      { x: w * 0.3, y: h * 0.6, a: 1, sx: s * 0.42, sy: s * 0.28 },
-      { x: w * 0.74, y: h * 0.38, a: 0.8, sx: s * 0.36, sy: s * 0.25 },
-    ];
+      [0.13, 0.3, 1], [0.3, 0.75, 0.9], [0.5, 0.27, 0.85], [0.68, 0.73, 1], [0.87, 0.32, 0.9],
+    ].map(([x, y, a]) => ({ x: w * x, y: h * y, a, sx: Math.min(w * 0.13, s * 0.26), sy: Math.min(w * 0.09, s * 0.18) }));
     const grad = (x, y) => {
       let gx = 0, gy = 0;
       for (const q of wells) {
@@ -226,7 +287,7 @@ const SCENES = {
       }
       return [gx, gy];
     };
-    const paths = Array.from({ length: w < 600 ? 14 : 28 }, () => {
+    const paths = Array.from({ length: w < 600 ? 36 : 80 }, () => {
       let x = r() * w, y = r() * h;
       const pts = [[x, y]];
       for (let i = 0; i < 160; i++) {
@@ -234,7 +295,7 @@ const SCENES = {
         const n = Math.hypot(gx, gy);
         const near = Math.min(...wells.map((q) => Math.hypot(x - q.x, y - q.y)));
         const len = Math.min(s * 0.012, near * 0.06);
-        if (n > 1e-12) {
+        if (n > 1e-300) {
           x -= (gx / n) * len;
           y -= (gy / n) * len;
         }
@@ -245,11 +306,11 @@ const SCENES = {
     return (g, t) => {
       g.lineWidth = 1;
       for (const q of wells)
-        for (let i = 1; i <= 7; i++) {
-          const k = i * 0.2 * (1 + 0.025 * Math.sin(t * 0.3 + i));
+        for (let i = 1; i <= 5; i++) {
+          const k = i * 0.22 * (1 + 0.025 * Math.sin(t * 0.3 + i));
           g.beginPath();
           g.ellipse(q.x, q.y, q.sx * k, q.sy * k, 0, 0, Math.PI * 2);
-          g.strokeStyle = rgba("15,118,110", 0.38 - i * 0.035);
+          g.strokeStyle = rgba("15,118,110", 0.42 - i * 0.055);
           g.stroke();
         }
       for (const p of paths) {
@@ -261,7 +322,7 @@ const SCENES = {
         g.strokeStyle = rgba(p.c, 0.55 * fade);
         g.lineWidth = 1.4;
         g.stroke();
-        dot(g, p.pts[head][0], p.pts[head][1], 5, rgba(p.c, 0.9 * fade));
+        dot(g, p.pts[head][0], p.pts[head][1], 4, rgba(p.c, 0.9 * fade));
       }
     };
   },
@@ -277,7 +338,7 @@ function Canvas({ kind }) {
     const t0 = performance.now();
     const frame = () => {
       g.clearRect(0, 0, w, h);
-      draw(g, still ? 12 : (performance.now() - t0) / 1000);
+      draw(g, still ? 15.5 : Math.max(0, (performance.now() - t0) / 1000));
     };
     const loop = () => {
       frame();
