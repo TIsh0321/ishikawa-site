@@ -3,15 +3,15 @@
 import React, { useEffect, useRef, useState } from "react";
 
 // ── セクション背景：データ科学を思わせる淡いアニメーション ──
-//  p1 散布図と回帰曲線 / p2 クラスタリング / p3 患者の流れ
-//  t1 決定木が育つ     / t2 分布ができていく / t3 勾配降下
+//  p1 分布ができていく / p2 クラスタリング / p3 患者の流れ
+//  t1 決定木が育つ     / t2 散布図と回帰曲線 / t3 勾配降下
 const COLORS = [
   "232,93,117", "244,162,49", "58,160,214", "139,92,214",
   "46,171,120", "236,98,170", "15,118,110", "31,58,95",
 ];
 const NAMES = {
-  p1: "散布図と回帰曲線", p2: "クラスタリング", p3: "患者の流れ",
-  t1: "決定木", t2: "分布", t3: "勾配降下",
+  p1: "分布", p2: "クラスタリング", p3: "患者の流れ",
+  t1: "決定木", t2: "散布図と回帰曲線", t3: "勾配降下",
 };
 
 function rng(seed) {
@@ -38,7 +38,7 @@ function dot(g, x, y, r, fill) {
 
 // 各関数は (w, h) を受け取り、時刻 t（秒）の1コマを描く関数を返す
 const SCENES = {
-  p1(w, h) {
+  t2(w, h) {
     const r = rng(11);
     // 2つの層は同じ高さに重ね、点が混ざるようにする
     const strata = [
@@ -206,7 +206,7 @@ const SCENES = {
     };
   },
 
-  t2(w, h) {
+  p1(w, h) {
     const step = w < 600 ? 5.3 : 6.5, rad = step * 0.38;
     const x0 = w * 0.05, W = w * 0.9, base = h - 12, H = h * 0.7;
     const nCols = Math.floor(W / step), maxStack = Math.floor(H / step);
@@ -378,12 +378,8 @@ function Canvas({ kind }) {
 }
 
 // 親の section には relative isolate overflow-hidden を付ける
-export default function SectionBg({ kinds }) {
-  // 読み込みごとにランダム（サーバー描画との不一致を避けるため、表示後に決める）
-  const [kind, setKind] = useState(null);
-  useEffect(() => {
-    setKind(kinds[Math.floor(Math.random() * kinds.length)]);
-  }, []);
+export default function SectionBg({ kinds, initial = kinds[0] }) {
+  const [kind, setKind] = useState(initial);
   return (
     <>
       <div aria-hidden="true" className="absolute inset-0 -z-10 pointer-events-none opacity-[0.25]">
