@@ -366,6 +366,9 @@ export default function Home() {
                 <a href="https://orcid.org/0000-0001-8725-6508" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">ORCID ↗</a>
               <a href="https://scholar.google.com/citations?user=Spoi8SEAAAAJ&hl=ja" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">Google Scholar ↗</a>
               </div>
+              <a href="/supervision" target="_blank" rel="noreferrer" className="inline-block mt-6 text-[15px] border border-white/50 rounded-full px-5 py-2 hover:bg-white hover:text-[#1f3a5f] transition">
+                Information for prospective graduate students and research fellows ↗
+              </a>
             </Reveal>
           </div>
         ) : (
@@ -406,6 +409,9 @@ export default function Home() {
               <a href="https://orcid.org/0000-0001-8725-6508" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">ORCID ↗</a>
               <a href="https://scholar.google.com/citations?user=Spoi8SEAAAAJ&hl=ja" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">Google Scholar ↗</a>
             </div>
+            <a href="/supervision" target="_blank" rel="noreferrer" className="inline-block mt-7 text-xs tracking-[0.12em] text-[#0f766e] border border-[#0f766e]/30 rounded-full px-5 py-2 hover:bg-[#0f766e] hover:text-white hover:border-[#0f766e] transition">
+              大学院生・研究院生の受入れについて ↗
+            </a>
           </Reveal>
         </div>
         )}
