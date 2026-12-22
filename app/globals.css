@@ -6,6 +6,10 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 120px; /* 固定ヘッダー（モバイルは2段）に見出しが隠れないように */
+}
+@media (min-width: 768px) {
+  html { scroll-padding-top: 72px; }
 }
 
 body {

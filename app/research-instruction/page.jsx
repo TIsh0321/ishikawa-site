@@ -19,7 +19,7 @@ export default function SupervisionPage() {
           ← トップへ戻る
         </Link>
 
-        <p className="mt-14 text-[11px] tracking-[0.2em] text-[#7f8ea0]">SUPERVISION</p>
+        <p className="mt-14 text-[11px] tracking-[0.2em] text-[#7f8ea0]">RESEARCH INSTRUCTION</p>
         <h1 className="mt-3 text-2xl md:text-4xl font-light text-[#1f3a5f] leading-snug">研究指導</h1>
 
         <h2 className="mt-14 text-base font-medium text-[#1f3a5f] pb-3 border-b border-[#0f766e]/25">

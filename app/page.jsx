@@ -300,14 +300,33 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-4 md:px-8 py-3 md:py-0 md:h-16 flex flex-col md:flex-row items-center justify-between gap-2">
           <a href="#top" className="text-sm tracking-wide font-bold">
             石川 智基
-            <span className="text-[#7f8ea0] font-bold ml-2 text-xs tracking-[0.2em]">TOMOKI ISHIKAWA</span>
+            <span className="hidden lg:inline text-[#7f8ea0] font-bold ml-2 text-xs tracking-[0.2em]">TOMOKI ISHIKAWA</span>
           </a>
-          <nav className="flex flex-wrap justify-center md:justify-end gap-x-3 md:gap-x-6 gap-y-1 text-[11px] md:text-xs tracking-[0.06em] md:tracking-[0.16em] font-bold">
-            <a href="#about" className="hover:text-[#0f766e]">ABOUT</a>
-            <a href="#research" className="hover:text-[#0f766e]">RESEARCH</a>
-            <a href="#projects" className="hover:text-[#0f766e]">PROJECTS</a>
-            <a href="#teaching" className="hover:text-[#0f766e]">TEACHING</a>
-            <a href="#contact" className="hover:text-[#0f766e]">CONTACT</a>
+          <nav className="flex flex-wrap justify-center md:justify-end gap-x-3 md:gap-x-4 lg:gap-x-7 gap-y-1 text-[11px] md:text-[11px] lg:text-xs tracking-[0.06em] md:tracking-[0.08em] lg:tracking-[0.16em] font-bold">
+            <a href="#about" className="group flex flex-col items-center leading-tight hover:text-[#0f766e] transition">
+              <span>ABOUT</span>
+              <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.08em] text-[#7f8ea0] group-hover:text-[#0f766e]">概要</span>
+            </a>
+            <a href="#research" className="group flex flex-col items-center leading-tight hover:text-[#0f766e] transition">
+              <span>RESEARCH</span>
+              <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.08em] text-[#7f8ea0] group-hover:text-[#0f766e]">論文</span>
+            </a>
+            <a href="#projects" className="group flex flex-col items-center leading-tight hover:text-[#0f766e] transition">
+              <span>PROJECTS</span>
+              <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.08em] text-[#7f8ea0] group-hover:text-[#0f766e]">研究プロジェクト</span>
+            </a>
+            <a href="#teaching" className="group flex flex-col items-center leading-tight hover:text-[#0f766e] transition">
+              <span>TEACHING</span>
+              <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.08em] text-[#7f8ea0] group-hover:text-[#0f766e]">教育</span>
+            </a>
+            <a href="/research-instruction" className="group flex flex-col items-center leading-tight hover:text-[#0f766e] transition">
+              <span>RESEARCH INSTRUCTION</span>
+              <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.08em] text-[#7f8ea0] group-hover:text-[#0f766e]">研究指導</span>
+            </a>
+            <a href="#contact" className="group flex flex-col items-center leading-tight hover:text-[#0f766e] transition">
+              <span>CONTACT</span>
+              <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.08em] text-[#7f8ea0] group-hover:text-[#0f766e]">お問い合わせ</span>
+            </a>
           </nav>
         </div>
       </header>
@@ -366,7 +385,7 @@ export default function Home() {
                 <a href="https://orcid.org/0000-0001-8725-6508" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">ORCID ↗</a>
               <a href="https://scholar.google.com/citations?user=Spoi8SEAAAAJ&hl=ja" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">Google Scholar ↗</a>
               </div>
-              <a href="/supervision" target="_blank" rel="noreferrer" className="inline-block mt-6 text-[15px] border border-white/50 rounded-full px-5 py-2 hover:bg-white hover:text-[#1f3a5f] transition">
+              <a href="/research-instruction" target="_blank" rel="noreferrer" className="inline-block mt-6 text-[15px] border border-white/50 rounded-full px-5 py-2 hover:bg-white hover:text-[#1f3a5f] transition">
                 Information for prospective graduate students and research fellows ↗
               </a>
             </Reveal>
@@ -409,7 +428,7 @@ export default function Home() {
               <a href="https://orcid.org/0000-0001-8725-6508" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">ORCID ↗</a>
               <a href="https://scholar.google.com/citations?user=Spoi8SEAAAAJ&hl=ja" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">Google Scholar ↗</a>
             </div>
-            <a href="/supervision" target="_blank" rel="noreferrer" className="inline-block mt-7 text-xs tracking-[0.12em] text-[#0f766e] border border-[#0f766e]/30 rounded-full px-5 py-2 hover:bg-[#0f766e] hover:text-white hover:border-[#0f766e] transition">
+            <a href="/research-instruction" target="_blank" rel="noreferrer" className="inline-block mt-7 text-xs tracking-[0.12em] text-[#0f766e] border border-[#0f766e]/30 rounded-full px-5 py-2 hover:bg-[#0f766e] hover:text-white hover:border-[#0f766e] transition">
               大学院生・研究院生の受入れについて ↗
             </a>
           </Reveal>
