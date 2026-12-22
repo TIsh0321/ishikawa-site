@@ -57,19 +57,22 @@ function codeTyper(lines, cps = 34, pause = 0.22) {
     total,
     // i 行目を打ち終える時刻
     doneAt: (i) => start[i] + lines[i].length / cps,
-    draw(g, t, x, y, fs, lh, alpha = 0.9) {
+    draw(g, t, x, y, fs, lh, alpha = 0.9, maxLines = Infinity) {
       g.font = `${fs}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
       g.textBaseline = "top";
       const cw = g.measureText("M").width;
       let last = -1, lastCol = 0;
+      let newest = -1;
+      toks.forEach((tk, i) => { if (t >= start[i]) newest = i; });
+      const first = newest >= maxLines ? newest - maxLines + 1 : 0;
       toks.forEach((tk, i) => {
-        if (t < start[i]) return;
+        if (t < start[i] || i < first) return;
         let left = Math.floor((t - start[i]) * cps), col = 0;
         for (const k of tk) {
           if (left <= 0) break;
           const str = k.t.slice(0, left);
           g.fillStyle = rgba(k.c, alpha);
-          g.fillText(str, x + col * cw, y + i * lh);
+          g.fillText(str, x + col * cw, y + (i - first) * lh);
           left -= k.t.length;
           col += k.t.length;
         }
@@ -79,9 +82,9 @@ function codeTyper(lines, cps = 34, pause = 0.22) {
       // 点滅するカーソル
       if (last >= 0 && Math.floor(t * 2) % 2 === 0 && t < total + 2) {
         g.fillStyle = rgba("31,58,95", 0.7);
-        g.fillRect(x + lastCol * cw + 1, y + last * lh + 1, cw * 0.6, fs);
+        g.fillRect(x + lastCol * cw + 1, y + (last - first) * lh + 1, cw * 0.6, fs);
       }
-      return { cw };
+      return { cw, first };
     },
   };
 }
@@ -119,6 +122,21 @@ function dot(g, x, y, r, fill) {
 // 各関数は (w, h) を受け取り、時刻 t（秒）の1コマを描く関数を返す
 const SCENES = {
   t2(w, h) {
+    // 層別の回帰：単回帰 → スプライン回帰（R のコードが書かれるのに合わせて変化）
+    const L = codeLayout(w, h);
+    const code = codeTyper([
+      "```{r strata}",
+      "library(splines)",
+      "d <- data.frame(x, y, g)       # g: 2 strata",
+      "```",
+      "",
+      "```{r fit}",
+      "for (k in c(1, 3, 5, 8)) {",
+      "  fit <- lm(y ~ ns(x, df = k) * g, data = d)",
+      "  lines(x, predict(fit), col = g)",
+      "}",
+      "```",
+    ]);
     const r = rng(11);
     // 2つの層は同じ高さに重ね、点が混ざるようにする
     const strata = [
@@ -141,29 +159,43 @@ const SCENES = {
       const b = (n * sxy - sx * sy) / (n * sxx - sx * sx);
       return [(sy - b * sx) / n, b];
     };
-    return (g, t) => {
-      // 0 = 単回帰、1 = スプライン回帰（36秒で往復）
-      const m = smooth((0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 36) - 0.08) / 0.84);
+    const period = 34;
+    const f = (g, t) => {
+      const u = t % period;
+      const fade = 1 - smooth((u - (period - 3)) / 3);
+      const kp = smooth((u - code.doneAt(2)) / 1.2) * fade;
+      const kc = smooth((u - code.doneAt(6)) / 1.2) * fade;
+      const m = smooth((u - code.doneAt(6)) / 16); // 0 = 単回帰、1 = スプライン回帰
       for (const s of strata) {
         const [a, b] = ols(s.f, t);
         const fit = (x) => (1 - m) * (a + b * x) + m * s.f(x, t);
-        g.beginPath();
-        for (let i = 0; i <= 100; i++) g.lineTo((i / 100) * w, (fit(i / 100) - 0.075) * h);
-        for (let i = 100; i >= 0; i--) g.lineTo((i / 100) * w, (fit(i / 100) + 0.075) * h);
-        g.closePath();
-        g.fillStyle = rgba(s.c, 0.11);
-        g.fill();
-        g.beginPath();
-        for (let i = 0; i <= 140; i++) g.lineTo((i / 140) * w, fit(i / 140) * h);
-        g.strokeStyle = rgba(s.c, 0.95);
-        g.lineWidth = 1.8;
-        g.stroke();
-        for (const p of s.pts) {
-          const x = p.x + 0.025 * Math.cos(t * p.sp + p.ph);
-          dot(g, x * w, (s.f(x, t) + p.e + 0.055 * Math.sin(t * p.sp + p.ph)) * h, p.s, rgba(s.c, 0.75));
+        if (kc > 0) {
+          g.beginPath();
+          for (let i = 0; i <= 100; i++) g.lineTo((i / 100) * w, (fit(i / 100) - 0.075) * h);
+          for (let i = 100; i >= 0; i--) g.lineTo((i / 100) * w, (fit(i / 100) + 0.075) * h);
+          g.closePath();
+          g.fillStyle = rgba(s.c, 0.11 * kc);
+          g.fill();
+          g.beginPath();
+          for (let i = 0; i <= 140; i++) g.lineTo((i / 140) * w, fit(i / 140) * h);
+          g.strokeStyle = rgba(s.c, 0.95 * kc);
+          g.lineWidth = 1.8;
+          g.stroke();
         }
+        if (kp > 0)
+          for (const p of s.pts) {
+            const x = p.x + 0.025 * Math.cos(t * p.sp + p.ph);
+            dot(g, x * w, (s.f(x, t) + p.e + 0.055 * Math.sin(t * p.sp + p.ph)) * h, p.s, rgba(s.c, 0.75 * kp));
+          }
+      }
+      const cl = code.draw(g, u, L.cx, L.cy, L.fs, L.lh, 0.9 * fade);
+      if (kc > 0.05) {
+        g.fillStyle = rgba("127,142,160", 0.9 * kc);
+        g.fillText(`## df = ${(1 + 7 * m).toFixed(1)}`, L.cx, L.cy + (11 - cl.first) * L.lh);
       }
     };
+    f.still = 25;
+    return f;
   },
 
   p2(w, h) {
@@ -391,21 +423,48 @@ const SCENES = {
   },
 
   t3(w, h) {
-    // ベイズ更新（ベータ・二項モデル）
+    // ベイズ更新：データ生成 → 逐次更新 → 要約 → 作図まで、複数チャンクの R プログラム
     const L = codeLayout(w, h), P = L.plot;
-    const code = codeTyper([
-      "```{r bayes}",
-      "# Bayesian updating (Beta-Binomial)",
-      "theta <- seq(0, 1, length = 200)",
-      "a <- 2; b <- 2                  # prior",
-      "for (i in 1:60) {",
-      "  y <- rbinom(1, 1, 0.65)       # new data",
-      "  a <- a + y; b <- b + 1 - y    # update",
-      "  lines(theta, dbeta(theta, a, b))",
-      "}",
-      "a / (a + b)                     # posterior mean",
+    const lines = [
+      "```{r setup}",
+      "library(tidyverse)",
+      "set.seed(2026)",
+      "n <- 60; theta_true <- 0.65",
+      "y <- rbinom(n, 1, theta_true)",
       "```",
-    ]);
+      "",
+      "```{r sequential-update}",
+      "update <- function(prior, y) {",
+      "  list(a = prior$a + y,",
+      "       b = prior$b + 1 - y)",
+      "}",
+      "post <- vector(\"list\", n + 1)",
+      "post[[1]] <- list(a = 2, b = 2)",
+      "for (i in seq_len(n)) {",
+      "  post[[i + 1]] <- update(post[[i]], y[i])",
+      "}",
+      "```",
+      "",
+      "```{r summary}",
+      "theta <- seq(0, 1, length = 200)",
+      "dens <- map(post, ~ dbeta(theta, .x$a, .x$b))",
+      "mu <- map_dbl(post, ~ .x$a / (.x$a + .x$b))",
+      "lo <- map_dbl(post, ~ qbeta(.025, .x$a, .x$b))",
+      "hi <- map_dbl(post, ~ qbeta(.975, .x$a, .x$b))",
+      "```",
+      "",
+      "```{r plot}",
+      "ggplot(tibble(i = 0:n, mu, lo, hi)) +",
+      "  geom_ribbon(aes(i, ymin = lo, ymax = hi)) +",
+      "  geom_line(aes(i, mu)) +",
+      "  geom_hline(yintercept = theta_true, lty = 2)",
+      "```",
+    ];
+    const at = (re) => lines.findIndex((l) => re.test(l));
+    const iY = at(/^y <- rbinom/), iLoopEnd = at(/post\[\[i \+ 1\]\]/) + 1, iSummary = at(/^hi <- /), iPlot = lines.length - 2;
+    const code = codeTyper(lines, 46, 0.18);
+    const maxLines = Math.max(8, Math.floor(((w < 700 ? P.y - 6 : h - 24) - L.cy) / L.lh) - 1);
+
     const r = rng(88), NOBS = 60, ys = [];
     const ab = [[2, 2]];
     for (let i = 0; i < NOBS; i++) {
@@ -416,67 +475,116 @@ const SCENES = {
     }
     const M = 120, YMAX = 9;
     const curves = ab.map(([a, b]) => Array.from({ length: M + 1 }, (_, i) => Math.min(YMAX, betaPdf(i / M, a, b))));
+    const stat = ab.map(([a, b]) => {
+      const mu = a / (a + b), sd = Math.sqrt((a * b) / ((a + b) ** 2 * (a + b + 1)));
+      return [mu, Math.max(0, mu - 1.96 * sd), Math.min(1, mu + 1.96 * sd)];
+    });
+    const topH = P.h * 0.3, base2 = P.y + P.h * 0.9, dh = P.h * 0.5;
     const sx = (x) => P.x + x * P.w;
-    const sy = (v) => P.y + P.h * 0.9 - (v / YMAX) * P.h * 0.9;
-    const [fa, fb] = ab[NOBS], mean = fa / (fa + fb), sd = Math.sqrt((fa * fb) / ((fa + fb) ** 2 * (fa + fb + 1)));
-    const period = 36, tRun = code.doneAt(4) - 0.5, rate = 3.4;
+    const sy = (v) => base2 - (v / YMAX) * dh;
+    const ty = (v) => P.y + topH - v * topH;
+    const tx = (i) => P.x + (i / NOBS) * P.w;
+    const [fm, fl, fh] = stat[NOBS];
+    const period = 42, rate = 3.4, tRun = code.doneAt(iLoopEnd) - 1.2;
     const f = (g, t) => {
       const u = t % period;
       const fade = 1 - smooth((u - (period - 3)) / 3);
-      code.draw(g, u, L.cx, L.cy, L.fs, L.lh, 0.9 * fade);
-      const ka = smooth((u - code.doneAt(2)) / 1.5) * fade;
-      if (ka > 0) {
-        g.strokeStyle = rgba("31,58,95", 0.3 * ka);
+      code.draw(g, u, L.cx, L.cy, L.fs, L.lh, 0.9 * fade, maxLines);
+      const k = Math.max(0, Math.min(NOBS, Math.floor((u - tRun) * rate)));
+      const ks = smooth((u - code.doneAt(iY)) / 1.2) * fade;   // 観測データ
+      const ku = smooth((u - tRun) / 1.2) * fade;              // 事後分布の更新
+      const kt = smooth((u - code.doneAt(iSummary)) / 1.5) * fade; // 要約（平均と信用区間）
+      const kp = smooth((u - code.doneAt(iPlot)) / 1.2) * fade;    // 作図の仕上げ
+
+      // 観測データ（0/1）
+      if (ks > 0) {
+        const by = base2 + 22, step = P.w / NOBS;
+        for (let i = 0; i < NOBS; i++) dot(g, P.x + (i + 0.5) * step, by, Math.min(3.2, step * 0.38), ys[i] ? rgba("15,118,110", 0.85 * ks * (i < k ? 1 : 0.35)) : rgba("219,68,140", 0.7 * ks * (i < k ? 1 : 0.35)));
+      }
+      if (ku > 0) {
+        // 下段：事後分布の更新
+        g.strokeStyle = rgba("31,58,95", 0.3 * ku);
         g.lineWidth = 1;
         g.beginPath();
-        g.moveTo(P.x, P.y); g.lineTo(P.x, P.y + P.h * 0.9); g.lineTo(P.x + P.w, P.y + P.h * 0.9);
+        g.moveTo(P.x, P.y + topH + 16); g.lineTo(P.x, base2); g.lineTo(P.x + P.w, base2);
         g.stroke();
-        // 真の値 θ = 0.65
         g.setLineDash([4, 5]);
-        g.strokeStyle = rgba("219,68,140", 0.55 * ka);
+        g.strokeStyle = rgba("219,68,140", 0.55 * ku);
         g.beginPath();
-        g.moveTo(sx(0.65), P.y);
-        g.lineTo(sx(0.65), P.y + P.h * 0.9);
+        g.moveTo(sx(0.65), P.y + topH + 16); g.lineTo(sx(0.65), base2);
         g.stroke();
         g.setLineDash([]);
-      }
-      const k = Math.max(0, Math.min(NOBS, Math.floor((u - tRun) * rate)));
-      if (u >= code.doneAt(2) - 0.2) {
         const path = (arr) => {
           g.beginPath();
           for (let i = 0; i <= M; i++) g.lineTo(sx(i / M), sy(arr[i]));
         };
-        // これまでの事後分布（薄い軌跡）
         for (let j = 0; j < k; j += 5) {
           path(curves[j]);
-          g.strokeStyle = rgba("31,58,95", 0.16 * fade);
+          g.strokeStyle = rgba("31,58,95", 0.16 * ku);
           g.lineWidth = 1;
           g.stroke();
         }
-        // 現在の事後分布
         path(curves[k]);
         g.lineTo(sx(1), sy(0));
         g.lineTo(sx(0), sy(0));
-        g.fillStyle = rgba("15,118,110", 0.15 * fade);
+        g.fillStyle = rgba("15,118,110", 0.15 * ku);
         g.fill();
         path(curves[k]);
-        g.strokeStyle = rgba("15,118,110", 0.95 * fade);
+        g.strokeStyle = rgba("15,118,110", 0.95 * ku);
         g.lineWidth = 2;
         g.stroke();
+        // 95% 信用区間（現在の事後分布の両端）
+        if (kt > 0) {
+          g.strokeStyle = rgba("31,58,95", 0.45 * kt);
+          g.lineWidth = 1;
+          for (const v of [stat[k][1], stat[k][2]]) {
+            g.beginPath();
+            g.moveTo(sx(v), base2); g.lineTo(sx(v), base2 - dh * 0.35);
+            g.stroke();
+          }
+        }
       }
-      // 観測データ（0/1）が1つずつ届く
-      const by = P.y + P.h * 0.9 + 22, step = P.w / NOBS;
-      for (let i = 0; i < k; i++) dot(g, P.x + (i + 0.5) * step, by, Math.min(3.2, step * 0.38), ys[i] ? rgba("15,118,110", 0.85 * fade) : rgba("219,68,140", 0.7 * fade));
+      // 上段：事後平均と 95% 信用区間の推移（ggplot の ribbon + line）
+      if (kt > 0) {
+        g.strokeStyle = rgba("31,58,95", 0.3 * kt);
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(P.x, P.y); g.lineTo(P.x, P.y + topH); g.lineTo(P.x + P.w, P.y + topH);
+        g.stroke();
+        if (k > 0) {
+          g.beginPath();
+          for (let i = 0; i <= k; i++) g.lineTo(tx(i), ty(stat[i][2]));
+          for (let i = k; i >= 0; i--) g.lineTo(tx(i), ty(stat[i][1]));
+          g.closePath();
+          g.fillStyle = rgba("58,160,214", 0.2 * kt);
+          g.fill();
+          g.beginPath();
+          for (let i = 0; i <= k; i++) g.lineTo(tx(i), ty(stat[i][0]));
+          g.strokeStyle = rgba("31,58,95", 0.85 * kt);
+          g.lineWidth = 1.6;
+          g.stroke();
+        }
+      }
+      if (kp > 0) {
+        g.setLineDash([4, 5]);
+        g.strokeStyle = rgba("219,68,140", 0.6 * kp);
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(P.x, ty(0.65)); g.lineTo(P.x + P.w, ty(0.65));
+        g.stroke();
+        g.setLineDash([]);
+      }
       // 出力
       const ko = smooth((u - (tRun + NOBS / rate)) / 1);
       if (ko > 0) {
+        const cl = code.draw(g, u, -9999, -9999, L.fs, L.lh, 0);
         g.font = `${L.fs}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
         g.textBaseline = "top";
         g.fillStyle = rgba("127,142,160", 0.9 * ko * fade);
-        g.fillText(`## [1] ${mean.toFixed(3)}   (95% CrI ${(mean - 1.96 * sd).toFixed(2)}-${(mean + 1.96 * sd).toFixed(2)})`, L.cx, L.cy + 11 * L.lh);
+        g.fillText(`## [1] ${fm.toFixed(3)}   (95% CrI ${fl.toFixed(2)}-${fh.toFixed(2)})`, L.cx, L.cy + (lines.length - cl.first) * L.lh);
       }
     };
-    f.still = 26;
+    f.still = 36;
     return f;
   },
 };

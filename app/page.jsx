@@ -578,7 +578,7 @@ export default function Home() {
 
       {/* ── 研究プロジェクト（研究費・助成金） ── */}
       <section id="projects" className="relative isolate overflow-hidden px-6 py-16 md:py-20 bg-white border-t border-black/5">
-        <SectionBg kinds={["p1", "p2", "p3"]} initial="p3" />
+        <SectionBg kinds={["t1", "t2", "t3"]} initial="t2" />
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
             <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">FUNDING</p></Reveal>
@@ -626,7 +626,7 @@ export default function Home() {
 
       {/* ── TEACHING ── */}
       <section id="teaching" className="relative isolate overflow-hidden px-6 py-16 md:py-20 bg-white border-t border-black/5">
-        <SectionBg kinds={["t1", "t2", "t3"]} initial="t2" />
+        <SectionBg kinds={["p1", "p2", "p3"]} initial="p3" />
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
             <Reveal><p className="text-[11px] tracking-[0.35em] text-[#7f8ea0] mb-4">TEACHING</p></Reveal>
