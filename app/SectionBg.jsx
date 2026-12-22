@@ -4,15 +4,95 @@ import React, { useEffect, useRef, useState } from "react";
 
 // ── セクション背景：データ科学を思わせる淡いアニメーション ──
 //  p1 分布ができていく / p2 クラスタリング / p3 患者の流れ
-//  t1 決定木が育つ     / t2 散布図と回帰曲線 / t3 勾配降下
+//  t1 MCMC（Rコード）  / t2 散布図と回帰曲線 / t3 ベイズ更新（Rコード）
 const COLORS = [
   "232,93,117", "244,162,49", "58,160,214", "139,92,214",
   "46,171,120", "236,98,170", "15,118,110", "31,58,95",
 ];
 const NAMES = {
   p1: "分布", p2: "クラスタリング", p3: "患者の流れ",
-  t1: "決定木", t2: "散布図と回帰曲線", t3: "勾配降下",
+  t1: "MCMC", t2: "散布図と回帰曲線", t3: "ベイズ更新",
 };
+
+
+// ── Rmarkdown 風：R のコードが1行ずつ書かれ、その進行に合わせて背景の図が育つ ──
+const KEYWORDS = /^(function|for|if|else|in|while|return|TRUE|FALSE)$/;
+const TOKEN = /(#.*$)|("[^"]*")|(\d*\.?\d+)|(<-)|([A-Za-z_.][A-Za-z0-9_.]*)(?=\()|([A-Za-z_.][A-Za-z0-9_.]*)|(\s+)|(.)/g;
+function tokenize(line) {
+  if (line.startsWith("```")) return [{ t: line, c: "127,142,160" }];
+  const out = [];
+  let m;
+  TOKEN.lastIndex = 0;
+  while ((m = TOKEN.exec(line)) && m[0] !== "") {
+    let c = "31,58,95";
+    if (m[1]) c = "127,142,160";
+    else if (m[2]) c = "219,68,140";
+    else if (m[3]) c = "214,128,20";
+    else if (m[4]) c = "15,118,110";
+    else if (m[5]) c = "36,128,184";
+    else if (m[6] && KEYWORDS.test(m[6])) c = "122,76,200";
+    out.push({ t: m[0], c });
+  }
+  return out;
+}
+function lgam(z) {
+  let shift = 0, x = z;
+  while (x < 7) { shift += Math.log(x); x += 1; }
+  return (x - 0.5) * Math.log(x) - x + 0.5 * Math.log(2 * Math.PI) + 1 / (12 * x) - shift;
+}
+const betaPdf = (x, a, b) =>
+  x <= 0 || x >= 1 ? 0 : Math.exp(lgam(a + b) - lgam(a) - lgam(b) + (a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x));
+
+// コードの打ち込みを管理する。lines は文字列の配列、cps は1秒あたりの文字数
+function codeTyper(lines, cps = 34, pause = 0.22) {
+  const toks = lines.map(tokenize);
+  const start = [];
+  let acc = 0;
+  lines.forEach((l, i) => {
+    start.push(acc);
+    acc += l.length / cps + pause;
+  });
+  const total = acc;
+  return {
+    total,
+    // i 行目を打ち終える時刻
+    doneAt: (i) => start[i] + lines[i].length / cps,
+    draw(g, t, x, y, fs, lh, alpha = 0.9) {
+      g.font = `${fs}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+      g.textBaseline = "top";
+      const cw = g.measureText("M").width;
+      let last = -1, lastCol = 0;
+      toks.forEach((tk, i) => {
+        if (t < start[i]) return;
+        let left = Math.floor((t - start[i]) * cps), col = 0;
+        for (const k of tk) {
+          if (left <= 0) break;
+          const str = k.t.slice(0, left);
+          g.fillStyle = rgba(k.c, alpha);
+          g.fillText(str, x + col * cw, y + i * lh);
+          left -= k.t.length;
+          col += k.t.length;
+        }
+        last = i;
+        lastCol = Math.min(lines[i].length, Math.floor((t - start[i]) * cps));
+      });
+      // 点滅するカーソル
+      if (last >= 0 && Math.floor(t * 2) % 2 === 0 && t < total + 2) {
+        g.fillStyle = rgba("31,58,95", 0.7);
+        g.fillRect(x + lastCol * cw + 1, y + last * lh + 1, cw * 0.6, fs);
+      }
+      return { cw };
+    },
+  };
+}
+// コードと図の配置（広い画面は左にコード・右に図、狭い画面は上にコード・下に図）
+function codeLayout(w, h) {
+  const narrow = w < 700;
+  const fs = narrow ? 10 : 12.5;
+  return narrow
+    ? { fs, lh: fs * 1.7, cx: 16, cy: 222, plot: { x: 22, y: h * 0.53, w: w - 44, h: h * 0.36 } }
+    : { fs, lh: fs * 1.75, cx: Math.max(20, w * 0.03), cy: 52, plot: { x: w * 0.5, y: h * 0.12, w: w * 0.45, h: h * 0.68 } };
+}
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -152,58 +232,95 @@ const SCENES = {
   },
 
   t1(w, h) {
-    const count = Math.max(2, Math.round(w / 380));
-    const period = 11, depth = 5;
-    const cache = new Map();
-    const build = (i, cycle) => {
-      const r = rng(1000 + i * 97 + cycle * 13);
-      const th = Math.min(h * 0.75, 440), span = (w / count) * 0.95;
-      const root = { x: ((i + 0.3 + r() * 0.4) / count) * w, y: r() * (h - th) + 10, d: 0 };
-      const edges = [], leaves = [];
-      const grow = (n, width) => {
-        if (n.d === depth || (n.d > 1 && r() < 0.2)) {
-          leaves.push({ ...n, c: COLORS[Math.floor(r() * 7)] });
-          return;
-        }
-        for (const side of [-1, 1]) {
-          const c = { x: n.x + side * width * (0.2 + r() * 0.1), y: n.y + (th / depth) * (0.75 + r() * 0.35), d: n.d + 1 };
-          edges.push([n, c]);
-          grow(c, width / 2);
-        }
-      };
-      grow(root, span);
-      return { root, edges, leaves };
-    };
-    return (g, t) => {
-      for (let i = 0; i < count; i++) {
-        const tt = t + (i * period) / count + 4.5;
-        const cycle = Math.floor(tt / period), u = tt % period;
-        const key = `${i}:${cycle}`;
-        if (!cache.has(key)) {
-          if (cache.size > 40) cache.clear();
-          cache.set(key, build(i, cycle));
-        }
-        const { root, edges, leaves } = cache.get(key);
-        const fade = 1 - smooth((u - (period - 2)) / 2);
-        const lv = (u / 5.5) * depth;
-        g.lineWidth = 1.1;
-        for (const [a, b] of edges) {
-          const k = smooth(lv - a.d);
-          if (k <= 0) continue;
+    // マルコフ連鎖モンテカルロ（Metropolis-Hastings）
+    const L = codeLayout(w, h), P = L.plot;
+    const code = codeTyper([
+      "```{r mcmc}",
+      "# Metropolis-Hastings",
+      "target <- function(x, y) {",
+      "  .6 * dnorm(x, -1, .8) * dnorm(y, -.5, .8) +",
+      "  .4 * dnorm(x, 1.6, .6) * dnorm(y, 1.2, .7)",
+      "}",
+      "chain <- matrix(0, 1500, 2)",
+      "for (i in 2:1500) {",
+      "  prop <- chain[i-1, ] + rnorm(2, 0, .7)",
+      "  a <- target(prop[1], prop[2]) /",
+      "       target(chain[i-1, 1], chain[i-1, 2])",
+      "  chain[i, ] <- if (runif(1) < a) prop else chain[i-1, ]",
+      "}",
+      "plot(chain, type = \"l\"); hist(chain[, 1])",
+      "```",
+    ]);
+    const dens = (x, y) =>
+      0.6 * Math.exp(-((x + 1) ** 2) / (2 * 0.64) - ((y + 0.5) ** 2) / (2 * 0.64)) / 0.64 +
+      0.4 * Math.exp(-((x - 1.6) ** 2) / (2 * 0.36) - ((y - 1.2) ** 2) / (2 * 0.49)) / 0.42;
+    const X0 = -3, X1 = 4, Y0 = -2.8, Y1 = 3.2;
+    const sx = (x) => P.x + ((x - X0) / (X1 - X0)) * P.w;
+    const sy = (y) => P.y + P.h - ((y - Y0) / (Y1 - Y0)) * P.h;
+    // 連鎖を先に計算しておく
+    const r = rng(77), N = 1500, chain = [[-2.2, 2.4]];
+    let acc = 0;
+    for (let i = 1; i < N; i++) {
+      const [x, y] = chain[i - 1];
+      const px = x + gauss(r) * 0.7, py = y + gauss(r) * 0.7;
+      if (r() < dens(px, py) / dens(x, y)) { chain.push([px, py]); acc++; } else chain.push([x, y]);
+    }
+    const GX = 44, GY = 34;
+    let dmax = 0;
+    for (let i = 0; i < GX; i++) for (let j = 0; j < GY; j++) dmax = Math.max(dmax, dens(X0 + ((i + 0.5) / GX) * (X1 - X0), Y0 + ((j + 0.5) / GY) * (Y1 - Y0)));
+    const period = 34, tRun = code.doneAt(12) - 1.5, speed = 120;
+    const f = (g, t) => {
+      const u = t % period;
+      const fade = 1 - smooth((u - (period - 3)) / 3);
+      code.draw(g, u, L.cx, L.cy, L.fs, L.lh, 0.9 * fade);
+      // 目標分布（関数を書き終えたら現れる）
+      const kd = smooth((u - code.doneAt(5)) / 1.5) * fade;
+      if (kd > 0)
+        for (let i = 0; i < GX; i++)
+          for (let j = 0; j < GY; j++) {
+            const d = dens(X0 + ((i + 0.5) / GX) * (X1 - X0), Y0 + ((j + 0.5) / GY) * (Y1 - Y0)) / dmax;
+            g.fillStyle = rgba("15,118,110", 0.5 * d * kd);
+            g.fillRect(sx(X0) + (i * P.w) / GX, sy(Y1) + P.h - ((j + 1) * P.h) / GY, P.w / GX + 0.6, P.h / GY + 0.6);
+          }
+      // 軸
+      g.strokeStyle = rgba("31,58,95", 0.3 * kd);
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(P.x, P.y); g.lineTo(P.x, P.y + P.h); g.lineTo(P.x + P.w, P.y + P.h);
+      g.stroke();
+      const n = Math.max(0, Math.min(N, Math.floor((u - tRun) * speed)));
+      if (n > 1) {
+        for (let i = 0; i < n; i++) {
+          const k = i / N;
+          g.fillStyle = rgba(`${Math.round(219 - 161 * k)},${Math.round(68 + 92 * k)},${Math.round(140 + 74 * k)}`, 0.4 * fade);
           g.beginPath();
-          g.moveTo(a.x, a.y);
-          g.lineTo(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k);
-          g.strokeStyle = rgba("31,58,95", 0.45 * fade);
-          g.stroke();
-          if (k >= 1) dot(g, b.x, b.y, 3, rgba("31,58,95", 0.6 * fade));
+          g.arc(sx(chain[i][0]), sy(chain[i][1]), 2.1, 0, Math.PI * 2);
+          g.fill();
         }
-        dot(g, root.x, root.y, 6, rgba("15,118,110", 0.9 * fade * smooth(u)));
-        for (const l of leaves) {
-          const k = smooth(lv - l.d);
-          if (k > 0) dot(g, l.x, l.y, 4 + 4 * k, rgba(l.c, 0.9 * k * fade));
-        }
+        g.beginPath();
+        for (let i = Math.max(0, n - 40); i < n; i++) g.lineTo(sx(chain[i][0]), sy(chain[i][1]));
+        g.strokeStyle = rgba("31,58,95", 0.55 * fade);
+        g.lineWidth = 1.2;
+        g.stroke();
+        dot(g, sx(chain[n - 1][0]), sy(chain[n - 1][1]), 5, rgba("219,68,140", 0.95 * fade));
+        // x の周辺分布（ヒストグラム）
+        const bins = new Array(30).fill(0);
+        for (let i = 0; i < n; i++) bins[Math.min(29, Math.max(0, Math.floor(((chain[i][0] - X0) / (X1 - X0)) * 30)))]++;
+        const bm = Math.max(...bins, 1);
+        g.fillStyle = rgba("31,58,95", 0.3 * fade);
+        bins.forEach((c, i) => g.fillRect(P.x + (i * P.w) / 30 + 1, P.y + P.h - (c / bm) * P.h * 0.18, P.w / 30 - 2, (c / bm) * P.h * 0.18));
+      }
+      // 出力（走り終えたら現れる）
+      const ko = smooth((u - (tRun + N / speed)) / 1);
+      if (ko > 0) {
+        g.font = `${L.fs}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+        g.textBaseline = "top";
+        g.fillStyle = rgba("127,142,160", 0.9 * ko * fade);
+        g.fillText(`## acceptance rate: ${(acc / N).toFixed(2)}`, L.cx, L.cy + 15 * L.lh);
       }
     };
+    f.still = 22;
+    return f;
   },
 
   p1(w, h) {
@@ -274,58 +391,93 @@ const SCENES = {
   },
 
   t3(w, h) {
-    const r = rng(66);
-    const s = Math.min(w, h);
-    const wells = [
-      [0.13, 0.3, 1], [0.3, 0.75, 0.9], [0.5, 0.27, 0.85], [0.68, 0.73, 1], [0.87, 0.32, 0.9],
-    ].map(([x, y, a]) => ({ x: w * x, y: h * y, a, sx: Math.min(w * 0.13, s * 0.26), sy: Math.min(w * 0.09, s * 0.18) }));
-    const grad = (x, y) => {
-      let gx = 0, gy = 0;
-      for (const q of wells) {
-        const e = q.a * Math.exp(-((x - q.x) ** 2) / (2 * (q.sx * 0.75) ** 2) - (y - q.y) ** 2 / (2 * (q.sy * 0.75) ** 2));
-        gx += (e * (x - q.x)) / (q.sx * 0.75) ** 2;
-        gy += (e * (y - q.y)) / (q.sy * 0.75) ** 2;
+    // ベイズ更新（ベータ・二項モデル）
+    const L = codeLayout(w, h), P = L.plot;
+    const code = codeTyper([
+      "```{r bayes}",
+      "# Bayesian updating (Beta-Binomial)",
+      "theta <- seq(0, 1, length = 200)",
+      "a <- 2; b <- 2                  # prior",
+      "for (i in 1:60) {",
+      "  y <- rbinom(1, 1, 0.65)       # new data",
+      "  a <- a + y; b <- b + 1 - y    # update",
+      "  lines(theta, dbeta(theta, a, b))",
+      "}",
+      "a / (a + b)                     # posterior mean",
+      "```",
+    ]);
+    const r = rng(88), NOBS = 60, ys = [];
+    const ab = [[2, 2]];
+    for (let i = 0; i < NOBS; i++) {
+      const y = r() < 0.65 ? 1 : 0;
+      ys.push(y);
+      const [a, b] = ab[i];
+      ab.push([a + y, b + 1 - y]);
+    }
+    const M = 120, YMAX = 9;
+    const curves = ab.map(([a, b]) => Array.from({ length: M + 1 }, (_, i) => Math.min(YMAX, betaPdf(i / M, a, b))));
+    const sx = (x) => P.x + x * P.w;
+    const sy = (v) => P.y + P.h * 0.9 - (v / YMAX) * P.h * 0.9;
+    const [fa, fb] = ab[NOBS], mean = fa / (fa + fb), sd = Math.sqrt((fa * fb) / ((fa + fb) ** 2 * (fa + fb + 1)));
+    const period = 36, tRun = code.doneAt(4) - 0.5, rate = 3.4;
+    const f = (g, t) => {
+      const u = t % period;
+      const fade = 1 - smooth((u - (period - 3)) / 3);
+      code.draw(g, u, L.cx, L.cy, L.fs, L.lh, 0.9 * fade);
+      const ka = smooth((u - code.doneAt(2)) / 1.5) * fade;
+      if (ka > 0) {
+        g.strokeStyle = rgba("31,58,95", 0.3 * ka);
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(P.x, P.y); g.lineTo(P.x, P.y + P.h * 0.9); g.lineTo(P.x + P.w, P.y + P.h * 0.9);
+        g.stroke();
+        // 真の値 θ = 0.65
+        g.setLineDash([4, 5]);
+        g.strokeStyle = rgba("219,68,140", 0.55 * ka);
+        g.beginPath();
+        g.moveTo(sx(0.65), P.y);
+        g.lineTo(sx(0.65), P.y + P.h * 0.9);
+        g.stroke();
+        g.setLineDash([]);
       }
-      return [gx, gy];
-    };
-    const paths = Array.from({ length: w < 600 ? 65 : 150 }, () => {
-      let x = r() * w, y = r() * h;
-      const pts = [[x, y]];
-      for (let i = 0; i < 160; i++) {
-        const [gx, gy] = grad(x, y);
-        const n = Math.hypot(gx, gy);
-        const near = Math.min(...wells.map((q) => Math.hypot(x - q.x, y - q.y)));
-        const len = Math.min(s * 0.012, near * 0.06);
-        if (n > 1e-300) {
-          x -= (gx / n) * len;
-          y -= (gy / n) * len;
-        }
-        pts.push([x, y]);
-      }
-      return { pts, ph: r(), sp: 0.035 + r() * 0.03, c: COLORS[Math.floor(r() * COLORS.length)] };
-    });
-    return (g, t) => {
-      g.lineWidth = 1;
-      for (const q of wells)
-        for (let i = 1; i <= 5; i++) {
-          const k = i * 0.22 * (1 + 0.025 * Math.sin(t * 0.3 + i));
+      const k = Math.max(0, Math.min(NOBS, Math.floor((u - tRun) * rate)));
+      if (u >= code.doneAt(2) - 0.2) {
+        const path = (arr) => {
           g.beginPath();
-          g.ellipse(q.x, q.y, q.sx * k, q.sy * k, 0, 0, Math.PI * 2);
-          g.strokeStyle = rgba("15,118,110", 0.42 - i * 0.055);
+          for (let i = 0; i <= M; i++) g.lineTo(sx(i / M), sy(arr[i]));
+        };
+        // これまでの事後分布（薄い軌跡）
+        for (let j = 0; j < k; j += 5) {
+          path(curves[j]);
+          g.strokeStyle = rgba("31,58,95", 0.16 * fade);
+          g.lineWidth = 1;
           g.stroke();
         }
-      for (const p of paths) {
-        const u = (p.ph + t * p.sp) % 1;
-        const head = Math.floor(smooth(u / 0.9) * 160);
-        const fade = Math.min(1, u * 8) * (1 - smooth((u - 0.88) / 0.12));
-        g.beginPath();
-        for (let i = Math.max(0, head - 45); i <= head; i++) g.lineTo(p.pts[i][0], p.pts[i][1]);
-        g.strokeStyle = rgba(p.c, 0.55 * fade);
-        g.lineWidth = 1.4;
+        // 現在の事後分布
+        path(curves[k]);
+        g.lineTo(sx(1), sy(0));
+        g.lineTo(sx(0), sy(0));
+        g.fillStyle = rgba("15,118,110", 0.15 * fade);
+        g.fill();
+        path(curves[k]);
+        g.strokeStyle = rgba("15,118,110", 0.95 * fade);
+        g.lineWidth = 2;
         g.stroke();
-        dot(g, p.pts[head][0], p.pts[head][1], 4, rgba(p.c, 0.9 * fade));
+      }
+      // 観測データ（0/1）が1つずつ届く
+      const by = P.y + P.h * 0.9 + 22, step = P.w / NOBS;
+      for (let i = 0; i < k; i++) dot(g, P.x + (i + 0.5) * step, by, Math.min(3.2, step * 0.38), ys[i] ? rgba("15,118,110", 0.85 * fade) : rgba("219,68,140", 0.7 * fade));
+      // 出力
+      const ko = smooth((u - (tRun + NOBS / rate)) / 1);
+      if (ko > 0) {
+        g.font = `${L.fs}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+        g.textBaseline = "top";
+        g.fillStyle = rgba("127,142,160", 0.9 * ko * fade);
+        g.fillText(`## [1] ${mean.toFixed(3)}   (95% CrI ${(mean - 1.96 * sd).toFixed(2)}-${(mean + 1.96 * sd).toFixed(2)})`, L.cx, L.cy + 11 * L.lh);
       }
     };
+    f.still = 26;
+    return f;
   },
 };
 
@@ -339,7 +491,7 @@ function Canvas({ kind }) {
     const t0 = performance.now();
     const frame = () => {
       g.clearRect(0, 0, w, h);
-      draw(g, still ? 15.5 : Math.max(0, (performance.now() - t0) / 1000));
+      draw(g, still ? draw.still ?? 15.5 : Math.max(0, (performance.now() - t0) / 1000));
     };
     const loop = () => {
       frame();
