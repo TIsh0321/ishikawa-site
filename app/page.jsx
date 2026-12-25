@@ -319,9 +319,9 @@ export default function Home() {
               <span>TEACHING</span>
               <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.08em] text-[#7f8ea0] group-hover:text-[#0f766e]">教育</span>
             </a>
-            <a href="/research-instruction" className="group flex flex-col items-center leading-tight hover:text-[#0f766e] transition">
-              <span>RESEARCH INSTRUCTION</span>
-              <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.08em] text-[#7f8ea0] group-hover:text-[#0f766e]">研究指導</span>
+            <a href="/member" className="group flex flex-col items-center leading-tight hover:text-[#0f766e] transition">
+              <span>MEMBER</span>
+              <span className="mt-1 text-[9px] md:text-[10px] font-medium tracking-[0.08em] text-[#7f8ea0] group-hover:text-[#0f766e]">メンバー</span>
             </a>
             <a href="#contact" className="group flex flex-col items-center leading-tight hover:text-[#0f766e] transition">
               <span>CONTACT</span>
