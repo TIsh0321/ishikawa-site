@@ -2,7 +2,7 @@ import Link from "next/link";
 import HeroCanvas from "../HeroCanvas";
 
 export const metadata = {
-  title: "研究指導 | 石川 智基",
+  title: "大学院生・研究院生の受入れについて | 石川 智基",
   robots: { index: false, follow: false },
 };
 
@@ -19,13 +19,10 @@ export default function SupervisionPage() {
           ← トップへ戻る
         </Link>
 
-        <p className="mt-14 text-[11px] tracking-[0.2em] text-[#7f8ea0]">RESEARCH INSTRUCTION</p>
-        <h1 className="mt-3 text-2xl md:text-4xl font-light text-[#1f3a5f] leading-snug">研究指導</h1>
+        <p className="mt-14 text-[11px] tracking-[0.2em] text-[#7f8ea0]">PROSPECTIVE STUDENTS</p>
+        <h1 className="mt-3 text-2xl md:text-3xl font-light text-[#1f3a5f] leading-snug">大学院生・研究院生の受入れについて</h1>
 
-        <h2 className="mt-14 text-base font-medium text-[#1f3a5f] pb-3 border-b border-[#0f766e]/25">
-          大学院生・研究院生の受入れについて
-        </h2>
-        <div className="mt-6 space-y-5 text-sm md:text-base leading-loose text-[#5b6975]">
+        <div className="mt-10 space-y-5 text-sm md:text-base leading-loose text-[#5b6975]">
           <p>
             大学院生・研究院生の受入れについての案内を、こちらにまとめる予定です。現在、内容を準備しています。
           </p>
