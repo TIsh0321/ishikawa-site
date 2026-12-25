@@ -122,11 +122,13 @@ function dot(g, x, y, r, fill) {
 // 各関数は (w, h) を受け取り、時刻 t（秒）の1コマを描く関数を返す
 const SCENES = {
   t2(w, h) {
-    // 層別の回帰：単回帰 → スプライン回帰（R のコードが書かれるのに合わせて変化）
+    // 層別の回帰：データ点が少しずつ増えながら、単回帰 → スプライン回帰へ
+    // 点の位置と現れる順番は、読み込みごと・1周ごとにランダム
     const L = codeLayout(w, h);
     const code = codeTyper([
-      "```{r strata}",
+      "```{r sample}",
       "library(splines)",
+      "x <- runif(n); y <- f(x, g) + rnorm(n, 0, .12)",
       "d <- data.frame(x, y, g)       # g: 2 strata",
       "```",
       "",
@@ -137,39 +139,60 @@ const SCENES = {
       "}",
       "```",
     ]);
-    const r = rng(11);
     // 2つの層は同じ高さに重ね、点が混ざるようにする
     const strata = [
       { c: "58,160,214", f: (x, t) => 0.48 + 0.1 * (x - 0.5) + 0.21 * Math.sin(2.3 * Math.PI * x + 0.3 + t * 0.32) },
       { c: "236,98,170", f: (x, t) => 0.52 - 0.1 * (x - 0.5) - 0.21 * Math.sin(2.0 * Math.PI * x + 0.9 + t * 0.26) },
     ];
-    for (const s of strata) {
-      s.pts = Array.from({ length: Math.min(190, Math.round((w * h) / 5600)) }, () => ({
-        x: r(), e: gauss(r) * 0.125, ph: r() * 7, sp: 0.8 + r() * 1.4, s: 2 + r() * 2.8,
-      }));
-    }
-    // 単回帰（最小二乗直線）の係数
-    const ols = (f, t) => {
-      let sx = 0, sy = 0, sxx = 0, sxy = 0;
-      const n = 61;
-      for (let i = 0; i < n; i++) {
-        const x = i / (n - 1), y = f(x, t);
-        sx += x; sy += y; sxx += x * x; sxy += x * y;
+    const period = 34, nMax = Math.min(190, Math.round((w * h) / 5600));
+    const tFirst = code.doneAt(1), tGrow = 23; // 最初の点が出る時刻と、増え続ける秒数
+    const seed = Math.floor(Math.random() * 1e9);
+    const sample = (cycle) => {
+      const r = rng(seed + cycle * 7919);
+      for (const s of strata)
+        s.pts = Array.from({ length: nMax }, (_, i) => ({
+          x: r(), e: gauss(r) * 0.125, ph: r() * 7, sp: 0.8 + r() * 1.4, s: 2 + r() * 2.8,
+          // はじめはまばらに、だんだん速く増える
+          t0: tFirst + tGrow * Math.pow((i + r()) / nMax, 0.6),
+        }));
+    };
+    // 現れている点から求める単回帰（最小二乗直線）の係数。k は点の重み
+    const ols = (pts) => {
+      let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (const { x, y, k } of pts) {
+        n += k; sx += k * x; sy += k * y; sxx += k * x * x; sxy += k * x * y;
       }
-      const b = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+      const den = n * sxx - sx * sx;
+      if (den < 1e-6) return [n > 0 ? sy / n : 0.5, 0];
+      const b = (n * sxy - sx * sy) / den;
       return [(sy - b * sx) / n, b];
     };
-    const period = 34;
+    let current = -1;
     const f = (g, t) => {
-      const u = t % period;
+      const u = t % period, cycle = Math.floor(t / period);
+      if (cycle !== current) {
+        sample(cycle);
+        current = cycle;
+      }
       const fade = 1 - smooth((u - (period - 3)) / 3);
-      const kp = smooth((u - code.doneAt(2)) / 1.2) * fade;
-      const kc = smooth((u - code.doneAt(6)) / 1.2) * fade;
-      const m = smooth((u - code.doneAt(6)) / 16); // 0 = 単回帰、1 = スプライン回帰
+      const kc = smooth((u - code.doneAt(7)) / 1.2) * fade;
+      const m = smooth((u - code.doneAt(7)) / 16); // 0 = 単回帰、1 = スプライン回帰
+      let count = 0;
       for (const s of strata) {
-        const [a, b] = ols(s.f, t);
-        const fit = (x) => (1 - m) * (a + b * x) + m * s.f(x, t);
+        const shown = [];
+        for (const p of s.pts) {
+          const k = smooth((u - p.t0) / 0.7);
+          if (k <= 0) continue;
+          shown.push({
+            x: p.x + 0.025 * Math.cos(t * p.sp + p.ph),
+            y: s.f(p.x, t) + p.e + 0.055 * Math.sin(t * p.sp + p.ph),
+            k, s: p.s,
+          });
+        }
+        count += shown.length;
         if (kc > 0) {
+          const [a, b] = ols(shown);
+          const fit = (x) => (1 - m) * (a + b * x) + m * s.f(x, t);
           g.beginPath();
           for (let i = 0; i <= 100; i++) g.lineTo((i / 100) * w, (fit(i / 100) - 0.075) * h);
           for (let i = 100; i >= 0; i--) g.lineTo((i / 100) * w, (fit(i / 100) + 0.075) * h);
@@ -182,19 +205,16 @@ const SCENES = {
           g.lineWidth = 1.8;
           g.stroke();
         }
-        if (kp > 0)
-          for (const p of s.pts) {
-            const x = p.x + 0.025 * Math.cos(t * p.sp + p.ph);
-            dot(g, x * w, (s.f(x, t) + p.e + 0.055 * Math.sin(t * p.sp + p.ph)) * h, p.s, rgba(s.c, 0.75 * kp));
-          }
+        // 現れるときは少し大きく、すぐに元の大きさへ
+        for (const p of shown) dot(g, p.x * w, p.y * h, p.s * (1 + 1.2 * (1 - p.k)), rgba(s.c, 0.75 * p.k * fade));
       }
       const cl = code.draw(g, u, L.cx, L.cy, L.fs, L.lh, 0.9 * fade);
       if (kc > 0.05) {
         g.fillStyle = rgba("127,142,160", 0.9 * kc);
-        g.fillText(`## df = ${(1 + 7 * m).toFixed(1)}`, L.cx, L.cy + (11 - cl.first) * L.lh);
+        g.fillText(`## n = ${count}, df = ${(1 + 7 * m).toFixed(1)}`, L.cx, L.cy + (12 - cl.first) * L.lh);
       }
     };
-    f.still = 25;
+    f.still = 27;
     return f;
   },
 
@@ -228,6 +248,13 @@ const SCENES = {
         s: 4 + r() * 6, c: COLORS[Math.floor(r() * COLORS.length)],
       }))
     );
+    // 各点は、それぞれの周期（およそ13〜25秒）でゆっくり漂う
+    const rd = rng(34), amp = Math.min(26, Math.min(w, h) * 0.035);
+    for (const n of cols.flat())
+      Object.assign(n, {
+        hx: n.x, hy: n.y, ax: amp * (0.6 + rd() * 0.4), ay: amp * (0.6 + rd() * 0.4),
+        wx: 0.25 + rd() * 0.23, wy: 0.25 + rd() * 0.23, px: rd() * 7, py: rd() * 7,
+      });
     const edges = [];
     for (let ci = 0; ci < cols.length - 1; ci++)
       for (const a of cols[ci]) {
@@ -245,6 +272,11 @@ const SCENES = {
       ];
     };
     return (g, t) => {
+      for (const col of cols)
+        for (const n of col) {
+          n.x = n.hx + n.ax * Math.sin(t * n.wx + n.px);
+          n.y = n.hy + n.ay * Math.sin(t * n.wy + n.py);
+        }
       g.lineWidth = 0.9;
       for (const [a, b] of edges) {
         const mx = (a.x + b.x) / 2;
@@ -305,8 +337,8 @@ const SCENES = {
       const u = t % period;
       const fade = 1 - smooth((u - (period - 3)) / 3);
       code.draw(g, u, L.cx, L.cy, L.fs, L.lh, 0.9 * fade);
-      // 目標分布（関数を書き終えたら現れる）
-      const kd = smooth((u - code.doneAt(5)) / 1.5) * fade;
+      // 目標分布（コードを書き始めるとすぐに現れる）
+      const kd = smooth((u - 0.3) / 1.2) * fade;
       if (kd > 0)
         for (let i = 0; i < GX; i++)
           for (let j = 0; j < GY; j++) {
@@ -369,6 +401,12 @@ const SCENES = {
     const pois = (k) => Math.exp(k * Math.log(lam) - lam - lgamma(k + 1));
     const pMax = pois(3.6);
     const normal = (u) => Math.exp(-((u - 0.5) ** 2) / (2 * 0.14 ** 2));
+    // 二峰性の混合正規分布（最大値が1になるようにそろえる）
+    const mixRaw = (u) => 0.58 * Math.exp(-((u - 0.3) ** 2) / (2 * 0.085 ** 2)) + 0.42 * Math.exp(-((u - 0.7) ** 2) / (2 * 0.1 ** 2));
+    const mixMax = mixRaw(0.3);
+    const mixture = (u) => mixRaw(u) / mixMax;
+    const expo = (u) => Math.exp(-4.2 * u);
+    // 正規 → ポアソン → 指数 → 混合正規 の順にくり返す
     const dists = [
       { dots: normal, line: normal },
       {
@@ -378,6 +416,8 @@ const SCENES = {
         },
         line: (u) => pois(Math.max(0, u * kMax - 0.5)) / pMax,
       },
+      { dots: expo, line: expo },
+      { dots: mixture, line: mixture },
     ];
     const r = rng(55);
     for (const d of dists) {
